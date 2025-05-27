@@ -19,8 +19,15 @@ import com.pawsaver.app.feature.login.data.UserSignUpBody
 import com.pawsaver.app.feature.login.data.UserSignUpResponse
 import com.pawsaver.app.feature.login.data.VerifyEmailBody
 import com.pawsaver.app.feature.login.data.VerifyEmailResponse
-import com.pawsaver.app.feature.main.data.ListingsResponse
+import com.pawsaver.app.feature.main.data.AdoptionListingResponse
+import com.pawsaver.app.feature.main.data.AdoptionListingsResponse
+import com.pawsaver.app.feature.main.data.AnimalType
+import com.pawsaver.app.feature.main.data.BookmarkBody
+import com.pawsaver.app.feature.main.data.BookmarkResponse
+import com.pawsaver.app.feature.main.data.LostListingResponse
+import com.pawsaver.app.feature.main.data.LostListingsResponse
 import com.pawsaver.app.feature.main.data.ProfileResponse
+import com.pawsaver.app.feature.main.data.SpeciesResponse
 import com.russhwolf.settings.Settings
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
@@ -30,6 +37,8 @@ import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.client.plugins.defaultRequest
 import io.ktor.client.plugins.logging.LogLevel
 import io.ktor.client.plugins.logging.Logging
+import io.ktor.client.request.forms.MultiPartFormDataContent
+import io.ktor.client.request.forms.formData
 import io.ktor.client.request.get
 import io.ktor.client.request.header
 import io.ktor.client.request.parameter
@@ -37,6 +46,8 @@ import io.ktor.client.request.post
 import io.ktor.client.request.setBody
 import io.ktor.client.statement.HttpResponse
 import io.ktor.http.ContentType
+import io.ktor.http.Headers
+import io.ktor.http.HttpHeaders
 import io.ktor.http.contentType
 import io.ktor.http.isSuccess
 import io.ktor.serialization.kotlinx.json.json
@@ -68,27 +79,6 @@ class PawsaverApi(
             }
             level = LogLevel.ALL
         }
-//        install(Auth) {
-//            bearer {
-//                sendWithoutRequest { request ->
-//                    LOGIN_ENDPOINTS.any { request.url.encodedPath.startsWith(it) }
-//                }
-//                refreshTokens {
-//                    val token = client.post {
-//                        markAsRefreshTokenRequest()
-//                        url("${BuildKonfig.API_URL}/token-refresh")
-//                        setBody(TokenRefreshBody(settings.getString("refresh_token", "")))
-//                    }.body<TokenRefreshResponse>()
-//                    BearerTokens(token.access, token.refresh)
-//                }
-//                loadTokens {
-//                    BearerTokens(
-//                        settings.getString("access_token", ""),
-//                        settings.getString("refresh_token", "")
-//                    )
-//                }
-//            }
-//        }
         defaultRequest {
             contentType(ContentType.Application.Json)
         }
@@ -202,11 +192,188 @@ class PawsaverApi(
         }
     }
 
-    suspend fun listings(page: Int): Result<ApiData.Response<ListingsResponse>> {
+    suspend fun getAdoptionListings(
+        page: Int,
+        type: String?,
+        breed: String?,
+        gender: String?,
+        minAge: Int?,
+        maxAge: Int?,
+        minWeight: Float?,
+        maxWeight: Float?,
+        search: String?,
+        isVaccinated: Boolean?
+    ): Result<ApiData.Response<AdoptionListingsResponse>> {
         return safeApiCall {
-            httpClient.get(LISTINGS_ENDPOINT) {
+            httpClient.get(ADOPTION_LISTINGS_ENDPOINT) {
+                parameter("page", page)
+                type?.let { parameter("type", it) }
+                breed?.let { parameter("breed", it) }
+                gender?.let { parameter("gender", it) }
+                minAge?.let { parameter("min_age", it) }
+                maxAge?.let { parameter("max_age", it) }
+                minWeight?.let { parameter("min_weight", it) }
+                maxWeight?.let { parameter("max_weight", it) }
+                search?.let { parameter("search", it) }
+                isVaccinated?.let { parameter("is_vaccinated", it) }
+                settings.getStringOrNull("accessToken")?.let {
+                    header("Authorization", "Bearer $it")
+                }
+            }
+        }
+    }
+
+    suspend fun getAdoptionListing(
+        id: Int,
+    ): Result<ApiData.Response<AdoptionListingResponse>> {
+        return safeApiCall {
+            httpClient.get("$ADOPTION_LISTING_ENDPOINT/$id") {
+                settings.getStringOrNull("accessToken")?.let {
+                    header("Authorization", "Bearer $it")
+                }
+            }
+        }
+    }
+
+    suspend fun addAdoptionListing(
+        name: String,
+        type: String,
+        breed: String,
+        birthDate: String,
+        weight: Double,
+        gender: String,
+        photo: ByteArray,
+        photoName: String,
+        description: String,
+        isVaccinated: Boolean
+    ): Result<ApiData.Response<Any>> {
+        return safeApiCall {
+            httpClient.post(ADD_ADOPTION_LISTING_ENDPOINT) {
+                header("Authorization", "Bearer ${settings.getString("accessToken", "")}")
+                setBody(
+                    MultiPartFormDataContent(
+                        formData {
+                            append("name", name)
+                            append("type", type)
+                            append("breed", breed)
+                            append("birth_date", birthDate)
+                            append("weight", weight)
+                            append("gender", gender)
+                            append("photo", photo, Headers.build {
+                                append(HttpHeaders.ContentType, "image/*")
+                                append(HttpHeaders.ContentDisposition, "filename=\"${photoName}\"")
+                            })
+                            append("description", description)
+                            append("is_vaccinated", isVaccinated)
+                        }
+                    )
+                )
+            }
+        }
+    }
+
+    suspend fun bookmark(
+        id: Int,
+    ): Result<ApiData.Response<BookmarkResponse>> {
+        return safeApiCall {
+            httpClient.post(ADOPTION_BOOKMARK_ENDPOINT) {
+                header("Authorization", "Bearer ${settings.getString("accessToken", "")}")
+                setBody(BookmarkBody(id))
+            }
+        }
+    }
+
+    suspend fun unmark(
+        id: Int,
+    ): Result<ApiData.Response<BookmarkResponse>> {
+        return safeApiCall {
+            httpClient.post(UNMARK_BOOKMARK_ENDPOINT) {
+                header("Authorization", "Bearer ${settings.getString("accessToken", "")}")
+                setBody(BookmarkBody(id))
+            }
+        }
+    }
+
+    suspend fun getBookmarks(
+        page: Int,
+    ): Result<ApiData.Response<AdoptionListingsResponse>> {
+        return safeApiCall {
+            httpClient.get(BOOKMARKS_ENDPOINT) {
                 parameter("page", page)
                 header("Authorization", "Bearer ${settings.getString("accessToken", "")}")
+            }
+        }
+    }
+
+    suspend fun getLostListings(
+        page: Int,
+        latitude: Float?,
+        longitude: Float?
+    ): Result<ApiData.Response<LostListingsResponse>> {
+        return safeApiCall {
+            httpClient.get(LOST_LISTINGS_ENDPOINT) {
+                parameter("page", page)
+                if (latitude != null && longitude != null) {
+                    parameter("user_latitude", latitude)
+                    parameter("user_longitude", longitude)
+                }
+                settings.getStringOrNull("accessToken")?.let {
+                    header("Authorization", "Bearer $it")
+                }
+            }
+        }
+    }
+
+    suspend fun addLostListing(
+        name: String,
+        type: String,
+        breed: String,
+        birthDate: String,
+        weight: Double,
+        gender: String,
+        photo: ByteArray,
+        photoName: String,
+        description: String,
+        isVaccinated: Boolean,
+        lastSeenLocation: Pair<String, String>,
+        lastSeenDate: String
+    ): Result<ApiData.Response<AdoptionListingsResponse>> {
+        return safeApiCall {
+            httpClient.post(ADD_LOST_LISTINGS_ENDPOINT) {
+                header("Authorization", "Bearer ${settings.getString("accessToken", "")}")
+                setBody(
+                    MultiPartFormDataContent(
+                        formData {
+                            append("name", name)
+                            append("type", type)
+                            append("breed", breed)
+                            append("birth_date", birthDate)
+                            append("weight", weight)
+                            append("gender", gender)
+                            append("photo", photo, Headers.build {
+                                append(HttpHeaders.ContentType, "image/*")
+                                append(HttpHeaders.ContentDisposition, "filename=\"${photoName}\"")
+                            })
+                            append("description", description)
+                            append("is_vaccinated", isVaccinated)
+                            append("last_seen_location_longitude", lastSeenLocation.first)
+                            append("last_seen_location_latitude", lastSeenLocation.second)
+                            append("last_seen_date", lastSeenDate)
+                        }
+                    )
+                )
+            }
+        }
+    }
+
+    suspend fun getLostListing(
+        id: Int,
+    ): Result<ApiData.Response<LostListingResponse>> {
+        return safeApiCall {
+            httpClient.get("$LOST_LISTING_ENDPOINT/$id") {
+                settings.getStringOrNull("accessToken")?.let {
+                    header("Authorization", "Bearer $it")
+                }
             }
         }
     }
@@ -214,6 +381,22 @@ class PawsaverApi(
     suspend fun profile(): Result<ApiData.Response<ProfileResponse>> {
         return safeApiCall {
             httpClient.get(PROFILE_ENDPOINT) {
+                header("Authorization", "Bearer ${settings.getString("accessToken", "")}")
+            }
+        }
+    }
+
+    suspend fun species(type: String): Result<ApiData.Response<SpeciesResponse>> {
+        return safeApiCall {
+            httpClient.get(SPECIES_ENDPOINT) {
+                parameter("type", type)
+            }
+        }
+    }
+
+    suspend fun myAds(): Result<ApiData.Response<AdoptionListingsResponse>> {
+        return safeApiCall {
+            httpClient.get(MY_ADS_ENDPOINT) {
                 header("Authorization", "Bearer ${settings.getString("accessToken", "")}")
             }
         }
@@ -228,18 +411,19 @@ class PawsaverApi(
         val RESET_PASSWORD_ENDPOINT = "${BuildKonfig.API_URL}/password-reset/verify-code"
         val SET_NEW_PASSWORD_ENDPOINT = "${BuildKonfig.API_URL}/password-reset-confirm"
 
-        val LOGIN_ENDPOINTS = listOf(
-            LOGIN_ENDPOINT,
-            REGISTER_ENDPOINT,
-            REGISTER_SHELTER_ENDPOINT,
-            VERIFY_ENDPOINT,
-            FORGOT_PASSWORD_ENDPOINT,
-            RESET_PASSWORD_ENDPOINT,
-            SET_NEW_PASSWORD_ENDPOINT
-        )
+        val ADOPTION_LISTINGS_ENDPOINT = "${BuildKonfig.API_URL}/user/listings/adoptions"
+        val ADD_ADOPTION_LISTING_ENDPOINT = "${BuildKonfig.API_URL}/user/listings/adoptions/add"
+        val ADOPTION_BOOKMARK_ENDPOINT = "${BuildKonfig.API_URL}/user/listings/bookmark"
+        val UNMARK_BOOKMARK_ENDPOINT = "${BuildKonfig.API_URL}/user/listings/unmark"
+        val ADOPTION_LISTING_ENDPOINT = "${BuildKonfig.API_URL}/user/listings/adoptions"
+        val LOST_LISTINGS_ENDPOINT = "${BuildKonfig.API_URL}/user/listings/lost"
+        val LOST_LISTING_ENDPOINT = "${BuildKonfig.API_URL}/user/listings/lost"
+        val ADD_LOST_LISTINGS_ENDPOINT = "${BuildKonfig.API_URL}/user/listings/lost/add"
 
-        val LISTINGS_ENDPOINT = "${BuildKonfig.API_URL}/user/listings"
         val PROFILE_ENDPOINT = "${BuildKonfig.API_URL}/user/me"
+        val MY_ADS_ENDPOINT = "${BuildKonfig.API_URL}/user/listings/adoptions/my"
+        val BOOKMARKS_ENDPOINT = "${BuildKonfig.API_URL}/user/listings/get-bookmarks"
 
+        val SPECIES_ENDPOINT = "${BuildKonfig.API_URL}/species"
     }
 }

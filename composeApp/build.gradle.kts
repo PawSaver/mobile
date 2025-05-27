@@ -1,6 +1,6 @@
 import com.android.build.gradle.internal.cxx.configure.gradleLocalProperties
-import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
 import com.codingfeline.buildkonfig.compiler.FieldSpec
+import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
@@ -10,6 +10,12 @@ plugins {
     alias(libs.plugins.compose.compiler)
     alias(libs.plugins.serialization)
     alias(libs.plugins.buildkonfig)
+}
+
+kotlin.sourceSets.all {
+    languageSettings {
+        optIn("org.jetbrains.compose.resources.ExperimentalResourceApi")
+    }
 }
 
 kotlin {
@@ -23,7 +29,7 @@ kotlin {
     listOf(
         iosX64(),
         iosArm64(),
-        iosSimulatorArm64()
+        iosSimulatorArm64(),
     ).forEach { iosTarget ->
         iosTarget.binaries.framework {
             baseName = "ComposeApp"
@@ -35,8 +41,8 @@ kotlin {
         androidMain.dependencies {
             implementation(compose.preview)
             implementation(libs.androidx.activity.compose)
-            implementation(libs.koin.android)
-            implementation(libs.koin.androidx.compose)
+//            implementation(libs.koin.android)
+//            implementation(libs.koin.androidx.compose)
             implementation(libs.ktor.client.android)
             implementation(libs.maps.compose)
             implementation(libs.play.services.location)
@@ -60,10 +66,17 @@ kotlin {
             implementation(libs.androidx.navigation.compose)
             implementation(libs.coil.compose)
             implementation(libs.coil.network.ktor3)
+            implementation(libs.compass.geolocation)
+            implementation(libs.compass.geolocation.mobile)
+            implementation(libs.compass.geocoder)
+            implementation(libs.compass.geocoder.mobile)
+            implementation(libs.compass.permissions.mobile)
             implementation(libs.filekit.coil)
             implementation(libs.filekit.dialogs)
             implementation(libs.filekit.dialogs.compose)
             implementation(libs.koin.compose)
+            implementation(libs.koin.compose.viewmodel)
+            implementation(libs.koin.compose.viewmodel.navigation)
             implementation(libs.kotlinx.datetime)
             implementation(libs.kotlinx.serialization)
             implementation(libs.ktor.client.auth)
@@ -99,7 +112,7 @@ android {
             resValue(
                 "string",
                 "API_KEY",
-                gradleLocalProperties(rootDir, providers).getProperty("API_KEY")
+                gradleLocalProperties(rootDir, providers).getProperty("API_KEY"),
             )
         }
         getByName("release") {
@@ -107,7 +120,7 @@ android {
             resValue(
                 "string",
                 "API_KEY",
-                gradleLocalProperties(rootDir, providers).getProperty("API_KEY")
+                gradleLocalProperties(rootDir, providers).getProperty("API_KEY"),
             )
         }
     }
@@ -128,8 +141,13 @@ buildkonfig {
         buildConfigField(
             FieldSpec.Type.STRING,
             "API_URL",
-            gradleLocalProperties(rootDir, providers).getProperty("API_URL")
+            gradleLocalProperties(rootDir, providers).getProperty("API_URL"),
+            public = true
         )
     }
+}
+
+compose.resources {
+    publicResClass = true
 }
 

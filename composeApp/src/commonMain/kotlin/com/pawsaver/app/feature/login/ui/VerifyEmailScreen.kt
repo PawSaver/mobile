@@ -64,8 +64,8 @@ fun VerifyEmailScreen(
     email: String,
     onNavigateBack: () -> Unit,
     onNavigateToHomeScreen: () -> Unit,
+    viewModel: VerifyEmailScreenViewModel = koinViewModel()
 ) {
-    val viewModel = koinViewModel<VerifyEmailScreenViewModel>()
     val verifyState by viewModel.verifyState.collectAsState()
     val scope = rememberCoroutineScope()
     val snackbarHostState = remember { SnackbarHostState() }

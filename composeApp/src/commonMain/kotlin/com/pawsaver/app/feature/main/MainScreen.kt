@@ -25,6 +25,10 @@ fun MainScreen(
     onNavigateToAdoptionDetailsScreen: (id: Int) -> Unit,
     onNavigateToAddAdoptionListingScreen: () -> Unit,
     onNavigateToLostDetailsScreen: (id: Int) -> Unit,
+    onNavigateToAddLostListingScreen: () -> Unit,
+    onNavigateToMyAds: () -> Unit,
+    onNavigateToBookmarks: () -> Unit,
+    onNavigateToSignInScreen: () -> Unit
 ) {
     val bottomNavController = rememberNavController()
     val currentBackStackEntry by bottomNavController.currentBackStackEntryAsState()
@@ -47,7 +51,7 @@ fun MainScreen(
 
                     destination.hasRoute(BottomNavRouting.Lost::class) -> {
                         ExtendedFloatingActionButton(
-                            onClick = { },
+                            onClick = { onNavigateToAddLostListingScreen() },
                             icon = { Icon(Icons.Filled.Add, "Report pet") },
                             text = { Text(text = "Report pet") },
                         )
@@ -63,7 +67,10 @@ fun MainScreen(
             BottomNavHost(
                 bottomNavController,
                 onNavigateToAdoptionDetailsScreen,
-                onNavigateToLostDetailsScreen
+                onNavigateToLostDetailsScreen,
+                onNavigateToMyAds,
+                onNavigateToBookmarks,
+                onNavigateToSignInScreen
             ) { message ->
                 scope.launch {
                     val result = snackbarHostState.showSnackbar(message)

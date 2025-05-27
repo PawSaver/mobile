@@ -1,14 +1,11 @@
 package com.pawsaver.app.feature.login.ui
 
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Email
@@ -19,6 +16,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
@@ -30,20 +28,26 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
-import com.pawsaver.app.core.ui.components.MinimalDialog
+import com.pawsaver.app.core.utils.Loading
 import com.pawsaver.app.core.utils.inputFieldPaddings
 import com.pawsaver.app.core.utils.koinViewModel
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.stringResource
+import pawsaver.composeapp.generated.resources.Res
+import pawsaver.composeapp.generated.resources.back_arrow
+import pawsaver.composeapp.generated.resources.email
+import pawsaver.composeapp.generated.resources.forgot_password_subtitle
+import pawsaver.composeapp.generated.resources.forgot_password_title
+import pawsaver.composeapp.generated.resources.get_reset_code_button
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ForgotPasswordScreen(
     onNavigateBack: () -> Unit,
     onNavigateToResetPassword: (encodedPk: String) -> Unit,
+    viewModel: ForgotPasswordScreenViewModel = koinViewModel()
 ) {
-    val viewModel = koinViewModel<ForgotPasswordScreenViewModel>()
     val forgotPasswordState by viewModel.forgotPasswordState.collectAsState()
     val scope = rememberCoroutineScope()
     val snackbarHostState = remember { SnackbarHostState() }
@@ -54,7 +58,7 @@ fun ForgotPasswordScreen(
             CenterAlignedTopAppBar(
                 title = {
                     Text(
-                        text = "Forgot password",
+                        text = stringResource(Res.string.forgot_password_title),
                         modifier = Modifier.fillMaxWidth()
                     )
                 },
@@ -64,11 +68,14 @@ fun ForgotPasswordScreen(
                     ) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "Localized description"
+                            contentDescription = stringResource(Res.string.back_arrow)
                         )
                     }
-                }
+                },
             )
+        },
+        snackbarHost = {
+            SnackbarHost(hostState = snackbarHostState)
         },
     ) { innerPadding ->
         Column(
@@ -77,19 +84,10 @@ fun ForgotPasswordScreen(
                 .padding(innerPadding),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Box(
-                modifier = Modifier
-                    .size(100.dp)
-                    .clip(CircleShape),
-                contentAlignment = Alignment.Center
-            ) {
-                Text("Icon")
-            }
 
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.weight(1f))
 
-            Text("Placeholder for blurred text")
-            Text("Additional placeholder for more blurred text")
+            Text(stringResource(Res.string.forgot_password_subtitle))
 
             Spacer(modifier = Modifier.height(16.dp))
 
@@ -97,8 +95,13 @@ fun ForgotPasswordScreen(
                 value = email.value,
                 onValueChange = { email.value = it },
                 modifier = Modifier.fillMaxWidth().inputFieldPaddings(),
-                label = { Text("Email") },
-                leadingIcon = { Icon(Icons.Default.Email, contentDescription = "Email") },
+                label = { Text(stringResource(Res.string.email)) },
+                leadingIcon = {
+                    Icon(
+                        Icons.Default.Email,
+                        contentDescription = stringResource(Res.string.email)
+                    )
+                },
                 singleLine = true
             )
 
@@ -110,16 +113,15 @@ fun ForgotPasswordScreen(
                     .fillMaxWidth()
                     .padding(horizontal = 16.dp)
             ) {
-                Text("Get reset code")
+                Text(stringResource(Res.string.get_reset_code_button))
             }
+
+            Spacer(modifier = Modifier.weight(1f))
         }
 
         when (forgotPasswordState) {
             ForgotPasswordScreenViewModel.ForgotPasswordScreenState.Idle -> Unit
-            ForgotPasswordScreenViewModel.ForgotPasswordScreenState.Loading -> MinimalDialog(
-                "Loading",
-                true
-            )
+            ForgotPasswordScreenViewModel.ForgotPasswordScreenState.Loading -> Loading()
 
             is ForgotPasswordScreenViewModel.ForgotPasswordScreenState.Error -> {
                 val error =

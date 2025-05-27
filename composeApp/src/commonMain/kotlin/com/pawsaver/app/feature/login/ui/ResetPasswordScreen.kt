@@ -29,6 +29,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
@@ -55,8 +56,17 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.pawsaver.app.core.ui.components.MinimalDialog
+import com.pawsaver.app.core.utils.DefaultSpacer
+import com.pawsaver.app.core.utils.Loading
 import com.pawsaver.app.core.utils.koinViewModel
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.stringResource
+import org.koin.compose.viewmodel.koinNavViewModel
+import pawsaver.composeapp.generated.resources.Res
+import pawsaver.composeapp.generated.resources.back_arrow
+import pawsaver.composeapp.generated.resources.reset_password_subtitle
+import pawsaver.composeapp.generated.resources.reset_password_title
+import pawsaver.composeapp.generated.resources.verify_email
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -64,8 +74,8 @@ fun ResetPasswordScreen(
     encodedPk: String,
     onNavigateToNewPassword: (resetToken: String) -> Unit,
     onNavigateBack: () -> Unit,
+    viewModel: ResetPasswordScreenViewModel = koinViewModel()
 ) {
-    val viewModel = koinViewModel<ResetPasswordScreenViewModel>()
     val resetPasswordState by viewModel.resetPasswordState.collectAsState()
     val scope = rememberCoroutineScope()
     val snackbarHostState = remember { SnackbarHostState() }
@@ -77,7 +87,7 @@ fun ResetPasswordScreen(
             CenterAlignedTopAppBar(
                 title = {
                     Text(
-                        text = "Reset Password",
+                        text = stringResource(Res.string.reset_password_title),
                         modifier = Modifier.fillMaxWidth()
                     )
                 },
@@ -87,11 +97,14 @@ fun ResetPasswordScreen(
                     ) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "Localized description"
+                            contentDescription = stringResource(Res.string.back_arrow)
                         )
                     }
                 }
             )
+        },
+        snackbarHost = {
+            SnackbarHost(hostState = snackbarHostState)
         },
     ) { innerPadding ->
         Column(
@@ -100,27 +113,12 @@ fun ResetPasswordScreen(
                 .padding(innerPadding),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Spacer(modifier = Modifier.height(64.dp))
+            Spacer(modifier = Modifier.weight(1f))
 
-            // Profile icon
-            Box(
-                modifier = Modifier
-                    .size(100.dp)
-                    .clip(CircleShape),
-                contentAlignment = Alignment.Center
-            ) {
-                Text("Icon")
-            }
+            Text(stringResource(Res.string.reset_password_subtitle))
 
-            Spacer(modifier = Modifier.height(24.dp))
+            DefaultSpacer()
 
-            // Placeholder for text that appears to be blurred in the image
-            Text("Placeholder for blurred text")
-            Text("Additional placeholder for more blurred text")
-
-            Spacer(modifier = Modifier.height(80.dp))
-
-            // 6-digit verification code input
             Column(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalAlignment = Alignment.CenterHorizontally
@@ -216,9 +214,8 @@ fun ResetPasswordScreen(
                 }
             }
 
-            Spacer(modifier = Modifier.height(24.dp))
+            DefaultSpacer()
 
-            // Verify email button
             Button(
                 onClick = {
                     viewModel.resetPassword(verificationCode.value, encodedPk)
@@ -227,20 +224,20 @@ fun ResetPasswordScreen(
                     .fillMaxWidth()
                     .padding(horizontal = 16.dp)
             ) {
-                Text("VERIFY EMAIL")
+                Text(stringResource(Res.string.verify_email))
             }
+
+            Spacer(modifier = Modifier.weight(1f))
         }
     }
 
     when (resetPasswordState) {
         ResetPasswordScreenViewModel.ResetPasswordState.Idle -> Unit
-        ResetPasswordScreenViewModel.ResetPasswordState.Loading -> MinimalDialog(
-            "Loading",
-            true
-        )
+        ResetPasswordScreenViewModel.ResetPasswordState.Loading -> Loading()
 
         is ResetPasswordScreenViewModel.ResetPasswordState.Error -> {
-            val error = (resetPasswordState as ResetPasswordScreenViewModel.ResetPasswordState.Error).error
+            val error =
+                (resetPasswordState as ResetPasswordScreenViewModel.ResetPasswordState.Error).error
             scope.launch {
                 val result = snackbarHostState.showSnackbar(error.apiErrors.first().message)
                 if (result == SnackbarResult.Dismissed) {
@@ -250,7 +247,8 @@ fun ResetPasswordScreen(
         }
 
         is ResetPasswordScreenViewModel.ResetPasswordState.Success -> {
-            val resetToken = (resetPasswordState as ResetPasswordScreenViewModel.ResetPasswordState.Success).response.resetToken
+            val resetToken =
+                (resetPasswordState as ResetPasswordScreenViewModel.ResetPasswordState.Success).response.resetToken
             onNavigateToNewPassword(resetToken)
             viewModel.resetState()
         }

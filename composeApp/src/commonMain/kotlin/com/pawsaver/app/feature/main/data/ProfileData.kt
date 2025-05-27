@@ -7,10 +7,8 @@ import kotlinx.serialization.Serializable
 data class ProfileResponse(
     val id: Int,
     val email: String,
-    @SerialName("first_name")
-    val firstName: String,
-    @SerialName("last_name")
-    val lastName: String,
+    @SerialName("full_name")
+    val fullName: String,
     @SerialName("date_joined")
     val dateJoined: String,
     val phone: String

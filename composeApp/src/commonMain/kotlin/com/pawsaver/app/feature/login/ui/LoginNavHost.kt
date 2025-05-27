@@ -70,7 +70,7 @@ fun NavGraphBuilder.loginRouting(navController: NavHostController) {
             email = email,
             onNavigateBack = { navController.navigateUp() },
             onNavigateToHomeScreen = {
-                navController.navigate("main") {
+                navController.navigate(MainRouting.Main) {
                     popUpTo(navController.graph.startDestinationId) {
                         inclusive = true
                     }

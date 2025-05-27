@@ -6,8 +6,8 @@ import co.touchlab.kermit.Logger
 import com.pawsaver.app.core.data.ApiData
 import com.pawsaver.app.core.data.CustomApiException
 import com.pawsaver.app.core.network.PawsaverApi
-import com.pawsaver.app.feature.login.data.TokenRefreshResponse
 import com.pawsaver.app.feature.login.data.SignInResponse
+import com.pawsaver.app.feature.login.data.TokenRefreshResponse
 import com.russhwolf.settings.Settings
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -57,6 +57,8 @@ class SignInScreenViewModel(
                         }
                         Logger.e("Sign-in failed: $error", e)
                         _signInState.update { SignInScreenState.Error(error) }
+                        settings.remove("accessToken")
+                        settings.remove("refreshToken")
                     }
             }
         }
@@ -68,10 +70,8 @@ class SignInScreenViewModel(
             pawsaverApi.login(email, password)
                 .onSuccess { response ->
                     Logger.d("Sign-in successful: ${response.data}")
-                    if (rememberMe || settings.getStringOrNull("refreshToken") != null) {
-                        settings.putString("refreshToken", response.data.refresh)
-                        settings.putString("accessToken", response.data.access)
-                    }
+                    settings.putString("refreshToken", response.data.refresh)
+                    settings.putString("accessToken", response.data.access)
                     _signInState.update { SignInScreenState.Success(response.data) }
                 }
                 .onFailure { e ->

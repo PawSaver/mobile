@@ -9,6 +9,5 @@ import com.pawsaver.app.core.data.GpsPosition
 expect fun LocationVisualizer(
     modifier: Modifier,
     gps: GpsPosition,
-    title: String,
-    parentScrollEnableState: MutableState<Boolean>
+    title: String
 )

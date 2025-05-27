@@ -46,5 +46,9 @@
 		<string>UIInterfaceOrientationLandscapeLeft</string>
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
+	<key>NSLocationWhenInUseUsageDescription</key>
+    <string>We use your location to show lost pets near you and help you quickly find animals that may be in your area.</string>
+    <key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
+    <string>Your location helps us prioritize lost pet reports nearby, making it easier for you to assist or be reunited with a lost pet.</string>
 </dict>
 </plist>

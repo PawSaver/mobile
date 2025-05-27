@@ -18,10 +18,12 @@ import androidx.compose.material.icons.filled.Store
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
@@ -41,20 +43,34 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
-import com.pawsaver.app.core.ui.components.MinimalDialog
+import com.pawsaver.app.core.utils.DefaultSpacer
+import com.pawsaver.app.core.utils.Loading
 import com.pawsaver.app.core.utils.checkFieldErrors
+import com.pawsaver.app.core.utils.getStringBlocking
 import com.pawsaver.app.core.utils.inputFieldPaddings
 import com.pawsaver.app.core.utils.koinViewModel
 import com.pawsaver.app.core.utils.toErrorText
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.stringResource
+import pawsaver.composeapp.generated.resources.Res
+import pawsaver.composeapp.generated.resources.email
+import pawsaver.composeapp.generated.resources.password
+import pawsaver.composeapp.generated.resources.password_mismatch
+import pawsaver.composeapp.generated.resources.password_visibility
+import pawsaver.composeapp.generated.resources.phone
+import pawsaver.composeapp.generated.resources.shelter_name
+import pawsaver.composeapp.generated.resources.shelter_number
+import pawsaver.composeapp.generated.resources.shelter_signup_subtitle
+import pawsaver.composeapp.generated.resources.sign_up
+import pawsaver.composeapp.generated.resources.verify_password
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ShelterSignUpScreen(
     onNavigateBack: () -> Unit,
     onNavigateVerifyEmail: (email: String) -> Unit,
+    viewModel: ShelterSignUpScreenViewModel = koinViewModel()
 ) {
-    val viewModel = koinViewModel<ShelterSignUpScreenViewModel>()
     val signUpState by viewModel.shelterSignUpState.collectAsState()
     val scope = rememberCoroutineScope()
     val snackbarHostState = remember { SnackbarHostState() }
@@ -78,7 +94,7 @@ fun ShelterSignUpScreen(
             CenterAlignedTopAppBar(
                 title = {
                     Text(
-                        text = "Sign Up",
+                        text = "Sign Up", // stringResource(Res.string.shelter_signup_title)
                         modifier = Modifier.fillMaxWidth()
                     )
                 },
@@ -105,14 +121,15 @@ fun ShelterSignUpScreen(
                 .padding(innerPadding),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Text("Placeholder for blurred text")
-            Text("Additional placeholder for more blurred text")
+            DefaultSpacer()
+
+            Text(stringResource(Res.string.shelter_signup_subtitle))
 
             OutlinedTextField(
                 value = name.value,
                 onValueChange = { name.value = it },
                 modifier = Modifier.fillMaxWidth().inputFieldPaddings(),
-                label = { Text("Shelter name") },
+                label = { Text(stringResource(Res.string.shelter_name)) },
                 leadingIcon = { Icon(Icons.Default.Store, contentDescription = "Shelter name") },
                 singleLine = true,
                 isError = nameError.value.isNotBlank(),
@@ -123,8 +140,13 @@ fun ShelterSignUpScreen(
                 value = email.value,
                 onValueChange = { email.value = it },
                 modifier = Modifier.fillMaxWidth().inputFieldPaddings(),
-                label = { Text("Email") },
-                leadingIcon = { Icon(Icons.Default.Email, contentDescription = "Email") },
+                label = { Text(stringResource(Res.string.email)) },
+                leadingIcon = {
+                    Icon(
+                        Icons.Default.Email,
+                        contentDescription = stringResource(Res.string.email)
+                    )
+                },
                 singleLine = true,
                 isError = emailError.value.isNotBlank(),
                 supportingText = { emailError.value.toErrorText() },
@@ -134,8 +156,13 @@ fun ShelterSignUpScreen(
                 value = registrationNumber.value,
                 onValueChange = { registrationNumber.value = it },
                 modifier = Modifier.fillMaxWidth().inputFieldPaddings(),
-                label = { Text("Registration number") },
-                leadingIcon = { Icon(Icons.Default.Pin, contentDescription = "Registration number") },
+                label = { Text(stringResource(Res.string.shelter_number)) },
+                leadingIcon = {
+                    Icon(
+                        Icons.Default.Pin,
+                        contentDescription = stringResource(Res.string.shelter_number)
+                    )
+                },
                 singleLine = true,
                 isError = registrationNumberError.value.isNotBlank(),
                 supportingText = { registrationNumberError.value.toErrorText() },
@@ -144,13 +171,17 @@ fun ShelterSignUpScreen(
             OutlinedTextField(
                 value = "+${phone.value}",
                 onValueChange = { newInput ->
-                    // Keep only digits and update the state
                     phone.value = newInput.filter { it.isDigit() }
                 },
                 modifier = Modifier.fillMaxWidth().inputFieldPaddings(),
-                label = { Text("Phone") },
+                label = { Text(stringResource(Res.string.phone)) },
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
-                leadingIcon = { Icon(Icons.Default.Phone, contentDescription = "Phone") },
+                leadingIcon = {
+                    Icon(
+                        Icons.Default.Phone,
+                        contentDescription = stringResource(Res.string.phone)
+                    )
+                },
                 singleLine = true,
                 isError = phoneError.value.isNotBlank(),
                 supportingText = { phoneError.value.toErrorText() },
@@ -160,13 +191,18 @@ fun ShelterSignUpScreen(
                 value = password.value,
                 onValueChange = {
                     password.value = it
-                    if (verifyPasswordError.value == "Passwords do not match") {
+                    if (verifyPasswordError.value == getStringBlocking(Res.string.password_mismatch)) {
                         verifyPasswordError.value = ""
                     }
                 },
                 modifier = Modifier.fillMaxWidth().inputFieldPaddings(),
-                label = { Text("Password") },
-                leadingIcon = { Icon(Icons.Default.Lock, contentDescription = "Password") },
+                label = { Text(stringResource(Res.string.password)) },
+                leadingIcon = {
+                    Icon(
+                        Icons.Default.Lock,
+                        contentDescription = stringResource(Res.string.password)
+                    )
+                },
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
                 visualTransformation = if (showPassword) {
@@ -177,7 +213,7 @@ fun ShelterSignUpScreen(
                 trailingIcon = {
                     Icon(
                         imageVector = if (showPassword) Icons.Filled.Visibility else Icons.Filled.VisibilityOff,
-                        contentDescription = "Toggle password visibility",
+                        contentDescription = stringResource(Res.string.password_visibility),
                         modifier = Modifier
                             .clickable { showPassword = !showPassword }
                     )
@@ -191,14 +227,19 @@ fun ShelterSignUpScreen(
                 onValueChange = {
                     verifyPassword.value = it
                     verifyPasswordError.value = if (password.value != it) {
-                        "Passwords do not match"
+                        getStringBlocking(Res.string.password_mismatch)
                     } else {
                         ""
                     }
                 },
                 modifier = Modifier.fillMaxWidth().inputFieldPaddings(),
-                label = { Text("Verify Password") },
-                leadingIcon = { Icon(Icons.Default.Lock, contentDescription = "Password") },
+                label = { Text(stringResource(Res.string.verify_password)) },
+                leadingIcon = {
+                    Icon(
+                        Icons.Default.Lock,
+                        contentDescription = stringResource(Res.string.password)
+                    )
+                },
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
                 visualTransformation = if (showVerifyPassword) {
@@ -209,7 +250,7 @@ fun ShelterSignUpScreen(
                 trailingIcon = {
                     Icon(
                         imageVector = if (showVerifyPassword) Icons.Filled.Visibility else Icons.Filled.VisibilityOff,
-                        contentDescription = "Toggle password visibility",
+                        contentDescription = stringResource(Res.string.password_visibility),
                         modifier = Modifier
                             .clickable { showVerifyPassword = !showVerifyPassword }
                     )
@@ -234,19 +275,17 @@ fun ShelterSignUpScreen(
                     .fillMaxWidth()
                     .padding(16.dp)
             ) {
-                Text("SIGN UP")
+                Text(stringResource(Res.string.sign_up))
             }
         }
 
         when (signUpState) {
             ShelterSignUpScreenViewModel.ShelterSignUpScreenState.Idle -> Unit
-            ShelterSignUpScreenViewModel.ShelterSignUpScreenState.Loading -> MinimalDialog(
-                "Loading",
-                true
-            )
+            ShelterSignUpScreenViewModel.ShelterSignUpScreenState.Loading -> Loading()
 
             is ShelterSignUpScreenViewModel.ShelterSignUpScreenState.Error -> {
-                val error = (signUpState as ShelterSignUpScreenViewModel.ShelterSignUpScreenState.Error).error
+                val error =
+                    (signUpState as ShelterSignUpScreenViewModel.ShelterSignUpScreenState.Error).error
 
                 nameError.value = ""
                 emailError.value = ""
@@ -273,7 +312,8 @@ fun ShelterSignUpScreen(
             }
 
             is ShelterSignUpScreenViewModel.ShelterSignUpScreenState.Success -> {
-                val message = (signUpState as ShelterSignUpScreenViewModel.ShelterSignUpScreenState.Success).user.message
+                val message =
+                    (signUpState as ShelterSignUpScreenViewModel.ShelterSignUpScreenState.Success).user.message
                 scope.launch {
                     val result = snackbarHostState.showSnackbar(message)
                     if (result == SnackbarResult.Dismissed) {

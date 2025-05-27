@@ -21,7 +21,9 @@ import com.pawsaver.app.feature.main.ui.ProfileScreen
 import kotlinx.serialization.Serializable
 
 @Serializable
-sealed class BottomNavRouting(val label: String) {
+sealed class BottomNavRouting(
+    val label: String,
+) {
     @Serializable
     data object Home : BottomNavRouting("Home")
 
@@ -37,6 +39,9 @@ fun BottomNavHost(
     navController: NavHostController,
     onNavigateToDetailsScreen: (id: Int) -> Unit,
     onNavigateToLostDetailsScreen: (id: Int) -> Unit,
+    onNavigateToMyAds: () -> Unit,
+    onNavigateToBookmarks: () -> Unit,
+    onNavigateToSignInScreen: () -> Unit,
     errorHandler: (String) -> Unit,
 ) {
     NavHost(
@@ -50,27 +55,34 @@ fun BottomNavHost(
             LostScreen(onNavigateToLostDetailsScreen, errorHandler)
         }
         composable<BottomNavRouting.Profile> {
-            ProfileScreen(errorHandler)
+            ProfileScreen(
+                onNavigateToMyAds,
+                onNavigateToBookmarks,
+                onNavigateToSignInScreen,
+                errorHandler,
+            )
         }
     }
 }
 
 @Composable
 fun MainBottomNavigationBar(navController: NavHostController) {
-    val items = listOf(
-        BottomNavRouting.Home,
-        BottomNavRouting.Lost,
-        BottomNavRouting.Profile
-    )
+    val items =
+        listOf(
+            BottomNavRouting.Home,
+            BottomNavRouting.Lost,
+            BottomNavRouting.Profile,
+        )
 
     val currentDestination = navController.currentBackStackEntryAsState().value?.destination
 
     NavigationBar {
         items.forEach { item ->
             NavigationBarItem(
-                selected = currentDestination?.hierarchy?.any {
-                    it.hasRoute(item::class)
-                } == true,
+                selected =
+                    currentDestination?.hierarchy?.any {
+                        it.hasRoute(item::class)
+                    } == true,
                 onClick = {
                     navController.navigate(item) {
                         popUpTo(BottomNavRouting.Home) { saveState = true }
@@ -82,16 +94,16 @@ fun MainBottomNavigationBar(navController: NavHostController) {
                 alwaysShowLabel = false,
                 icon = {
                     Icon(
-                        imageVector = when (item) {
-                            BottomNavRouting.Home -> Icons.Filled.Home
-                            BottomNavRouting.Lost -> Icons.Filled.Search
-                            BottomNavRouting.Profile -> Icons.Filled.AccountCircle
-                        },
-                        contentDescription = item.toString()
+                        imageVector =
+                            when (item) {
+                                BottomNavRouting.Home -> Icons.Filled.Home
+                                BottomNavRouting.Lost -> Icons.Filled.Search
+                                BottomNavRouting.Profile -> Icons.Filled.AccountCircle
+                            },
+                        contentDescription = item.toString(),
                     )
-                }
+                },
             )
         }
     }
 }
-

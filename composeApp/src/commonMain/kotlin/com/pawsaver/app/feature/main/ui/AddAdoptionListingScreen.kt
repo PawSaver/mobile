@@ -1,79 +1,163 @@
 package com.pawsaver.app.feature.main.ui
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.pager.HorizontalPager
-import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.Button
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExposedDropdownMenuBox
+import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.MenuAnchorType
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import coil3.compose.AsyncImage
-import com.pawsaver.app.feature.main.data.ListingsResponse
+import com.pawsaver.app.core.ui.components.MinimalDialog
+import com.pawsaver.app.core.utils.Loading
+import com.pawsaver.app.core.utils.koinViewModel
+import com.pawsaver.app.feature.main.data.AnimalType
+import com.pawsaver.app.feature.main.data.Gender
+import com.pawsaver.app.feature.main.ui.components.ImagePicker
 import io.github.vinceglb.filekit.PlatformFile
 import io.github.vinceglb.filekit.dialogs.FileKitMode
 import io.github.vinceglb.filekit.dialogs.FileKitType
 import io.github.vinceglb.filekit.dialogs.compose.rememberFilePickerLauncher
+import kotlinx.datetime.Clock
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.todayIn
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun AddAnimalListingScreen(onNavigateBack: () -> Unit) {
+fun AddAdoptionListingScreen(
+    onNavigateBack: () -> Unit,
+    viewModel: AddAdoptionListingScreenViewModel = koinViewModel()
+) {
+    val addAdoptionListingScreenState by viewModel.addAdoptionListingScreenState.collectAsState()
+
     var name by remember { mutableStateOf("") }
-    var type by remember { mutableStateOf("") }
+    var type by remember { mutableStateOf<AnimalType?>(null) }
     var breed by remember { mutableStateOf("") }
-    var gender by remember { mutableStateOf("") }
+    var gender by remember { mutableStateOf<Gender?>(null) }
     var birthDate by remember { mutableStateOf("") }
     var weight by remember { mutableStateOf("") }
     var description by remember { mutableStateOf("") }
-    var listingType by remember { mutableStateOf("") }
-    var images by remember { mutableStateOf<List<PlatformFile>>(emptyList()) }
+    var vaccinated by remember { mutableStateOf(false) }
+    var image by remember { mutableStateOf<PlatformFile?>(null) }
+
+    // State for breeds dropdown (aligned with HomeScreen)
+    var breedExpanded by remember { mutableStateOf(false) }
+    var breedText by remember { mutableStateOf(breed) }
+    val breeds by viewModel.breeds.collectAsState()
+    val isFetchingBreeds by viewModel.isFetchingBreeds.collectAsState()
+    val breedFetchError by viewModel.breedFetchError.collectAsState()
+
+    // Fetch breeds when type changes
+    LaunchedEffect(type) {
+        if (type != null) {
+            viewModel.getSpecies(type!!)
+        } else {
+            viewModel.resetState()
+            breed = ""
+            breedText = ""
+        }
+    }
+
+    // Handle breed fetch errors
+    LaunchedEffect(breedFetchError) {
+        breedFetchError?.let { }
+    }
 
     val launcher = rememberFilePickerLauncher(
         type = FileKitType.Image,
-        mode = FileKitMode.Multiple(maxItems = 5)
-    ) { attachedImages ->
-        // Handle the image
-        images = attachedImages ?: emptyList()
+        mode = FileKitMode.Single
+    ) { attachedImage ->
+        image = attachedImage
+    }
+
+    // Dropdown setups
+    var typeExpanded by remember { mutableStateOf(false) }
+    var genderExpanded by remember { mutableStateOf(false) }
+    var vaccinatedExpanded by remember { mutableStateOf(false) }
+    val typeOptions = AnimalType.entries.toTypedArray()
+    val genderOptions = Gender.entries.toTypedArray()
+
+    // Filter breeds based on user input
+    val filteredBreeds = breeds.filter {
+        it.contains(breedText, ignoreCase = true)
+    }
+
+    // Birth date formatting and validation
+    fun formatAndValidateBirthDate(input: String): String {
+        val digits = input.filter { it.isDigit() }.take(8)
+        if (digits.length < 8) return digits
+
+        val year = digits.substring(0, 4)
+        val month = digits.substring(4, 6)
+        val day = digits.substring(6, 8)
+        var formattedMonth = month.toIntOrNull() ?: 1
+        var formattedDay = day.toIntOrNull() ?: 1
+
+        if (formattedMonth > 12) formattedMonth = 12
+        if (formattedMonth < 1) formattedMonth = 1
+
+        val yearInt = year.toIntOrNull() ?: 2000
+        val maxDays = when (formattedMonth) {
+            2 -> if (yearInt % 4 == 0 && (yearInt % 100 != 0 || yearInt % 400 == 0)) 29 else 28
+            4, 6, 9, 11 -> 30
+            else -> 31
+        }
+        if (formattedDay > maxDays) formattedDay = maxDays
+        if (formattedDay < 1) formattedDay = 1
+
+        val formattedDate = LocalDate(
+            year = yearInt,
+            monthNumber = formattedMonth,
+            dayOfMonth = formattedDay
+        )
+        val today = Clock.System.todayIn(TimeZone.currentSystemDefault())
+        val finalDate = if (formattedDate > today) today else formattedDate
+
+        return finalDate.toString()
+    }
+
+    // Weight formatting and validation
+    fun formatAndValidateWeight(input: String): String {
+        val parts = input.filter { it.isDigit() || it == '.' }.split(".")
+        return when {
+            parts.isEmpty() -> ""
+            parts.size == 1 -> parts[0]
+            else -> {
+                val beforeDecimal = parts[0]
+                val afterDecimal = parts.drop(1).joinToString("").take(2)
+                if (afterDecimal.isEmpty()) beforeDecimal else "$beforeDecimal.$afterDecimal"
+            }
+        }
     }
 
     Scaffold(
@@ -103,7 +187,6 @@ fun AddAnimalListingScreen(onNavigateBack: () -> Unit) {
                 .padding(paddingValues)
                 .background(MaterialTheme.colorScheme.background)
         ) {
-            // Main content with weight to push button to bottom
             Column(
                 modifier = Modifier
                     .weight(1f)
@@ -113,17 +196,14 @@ fun AddAnimalListingScreen(onNavigateBack: () -> Unit) {
             ) {
                 Spacer(modifier = Modifier.height(16.dp))
 
-                ImagePickerCarousel(
-                    images = images,
+                ImagePicker(
+                    image = image,
                     onAddImage = { launcher.launch() },
-                    onRemoveImage = { index ->
-                        images = images.toMutableList().apply { removeAt(index) }
-                    }
+                    onRemoveImage = { image = null }
                 )
 
                 Spacer(modifier = Modifier.height(16.dp))
 
-                // Form Fields
                 OutlinedTextField(
                     value = name,
                     onValueChange = { name = it },
@@ -133,48 +213,157 @@ fun AddAnimalListingScreen(onNavigateBack: () -> Unit) {
 
                 Spacer(modifier = Modifier.height(8.dp))
 
-                OutlinedTextField(
-                    value = type,
-                    onValueChange = { type = it },
-                    label = { Text("Type (e.g., Dog, Cat)") },
-                    modifier = Modifier.fillMaxWidth()
-                )
+                // Type Dropdown
+                ExposedDropdownMenuBox(
+                    expanded = typeExpanded,
+                    onExpandedChange = { typeExpanded = !typeExpanded }
+                ) {
+                    OutlinedTextField(
+                        value = type?.name?.replaceFirstChar { it.titlecase() } ?: "",
+                        onValueChange = { },
+                        label = { Text("Type") },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .menuAnchor(MenuAnchorType.PrimaryNotEditable),
+                        readOnly = true,
+                        trailingIcon = {
+                            ExposedDropdownMenuDefaults.TrailingIcon(expanded = typeExpanded)
+                        }
+                    )
+                    ExposedDropdownMenu(
+                        expanded = typeExpanded,
+                        onDismissRequest = { typeExpanded = false }
+                    ) {
+                        typeOptions.forEach { option ->
+                            DropdownMenuItem(
+                                text = { Text(option.name.replaceFirstChar { it.titlecase() }) },
+                                onClick = {
+                                    type = option
+                                    typeExpanded = false
+                                }
+                            )
+                        }
+                    }
+                }
 
                 Spacer(modifier = Modifier.height(8.dp))
 
-                OutlinedTextField(
-                    value = breed,
-                    onValueChange = { breed = it },
-                    label = { Text("Breed") },
-                    modifier = Modifier.fillMaxWidth()
-                )
+                // Breed Dropdown (aligned with HomeScreen)
+                ExposedDropdownMenuBox(
+                    expanded = breedExpanded,
+                    onExpandedChange = { breedExpanded = !breedExpanded }
+                ) {
+                    OutlinedTextField(
+                        value = breedText,
+                        onValueChange = {
+                            breedText = it
+                            breedExpanded = true
+                        },
+                        label = { Text("Breed") },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .menuAnchor(MenuAnchorType.PrimaryEditable),
+                        enabled = type != null && !isFetchingBreeds && breedFetchError == null,
+                        trailingIcon = {
+                            ExposedDropdownMenuDefaults.TrailingIcon(expanded = breedExpanded)
+                        }
+                    )
+                    ExposedDropdownMenu(
+                        expanded = breedExpanded && filteredBreeds.isNotEmpty(),
+                        onDismissRequest = { breedExpanded = false }
+                    ) {
+                        filteredBreeds.forEach { breedOption ->
+                            DropdownMenuItem(
+                                text = { Text(breedOption) },
+                                onClick = {
+                                    breed = breedOption
+                                    breedText = breedOption
+                                    breedExpanded = false
+                                }
+                            )
+                        }
+                    }
+                }
+
+                // Show loading or error state for breeds
+                if (type != null) {
+                    if (isFetchingBreeds) {
+                        Spacer(modifier = Modifier.height(8.dp))
+                        Text("Loading breeds...", style = MaterialTheme.typography.bodySmall)
+                    } else if (breedFetchError != null) {
+                        Spacer(modifier = Modifier.height(8.dp))
+                        Text(
+                            "Error: $breedFetchError",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.error
+                        )
+                    } else if (breeds.isEmpty()) {
+                        Spacer(modifier = Modifier.height(8.dp))
+                        Text(
+                            "No breeds available",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onBackground
+                        )
+                    }
+                }
 
                 Spacer(modifier = Modifier.height(8.dp))
 
-                OutlinedTextField(
-                    value = gender,
-                    onValueChange = { gender = it },
-                    label = { Text("Gender (Male/Female)") },
-                    modifier = Modifier.fillMaxWidth()
-                )
+                // Gender Dropdown
+                ExposedDropdownMenuBox(
+                    expanded = genderExpanded,
+                    onExpandedChange = { genderExpanded = !genderExpanded }
+                ) {
+                    OutlinedTextField(
+                        value = gender?.name?.replaceFirstChar { it.titlecase() } ?: "",
+                        onValueChange = { },
+                        label = { Text("Gender") },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .menuAnchor(MenuAnchorType.PrimaryNotEditable),
+                        readOnly = true,
+                        trailingIcon = {
+                            ExposedDropdownMenuDefaults.TrailingIcon(expanded = genderExpanded)
+                        }
+                    )
+                    ExposedDropdownMenu(
+                        expanded = genderExpanded,
+                        onDismissRequest = { genderExpanded = false }
+                    ) {
+                        genderOptions.forEach { option ->
+                            DropdownMenuItem(
+                                text = { Text(option.name.replaceFirstChar { it.titlecase() }) },
+                                onClick = {
+                                    gender = option
+                                    genderExpanded = false
+                                }
+                            )
+                        }
+                    }
+                }
 
                 Spacer(modifier = Modifier.height(8.dp))
 
                 OutlinedTextField(
                     value = birthDate,
-                    onValueChange = { birthDate = it },
+                    onValueChange = { newValue ->
+                        birthDate = formatAndValidateBirthDate(newValue)
+                    },
                     label = { Text("Birth Date (YYYY-MM-DD)") },
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = Modifier.fillMaxWidth(),
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
                 )
 
                 Spacer(modifier = Modifier.height(8.dp))
 
                 OutlinedTextField(
                     value = weight,
-                    onValueChange = { weight = it },
+                    onValueChange = { newValue ->
+                        weight = formatAndValidateWeight(newValue)
+                    },
                     label = { Text("Weight (kg)") },
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = Modifier.fillMaxWidth(),
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal)
                 )
 
                 Spacer(modifier = Modifier.height(8.dp))
@@ -189,172 +378,87 @@ fun AddAnimalListingScreen(onNavigateBack: () -> Unit) {
 
                 Spacer(modifier = Modifier.height(8.dp))
 
-                OutlinedTextField(
-                    value = listingType,
-                    onValueChange = { listingType = it },
-                    label = { Text("Listing Type (Adoption/Lost/Found)") },
-                    modifier = Modifier.fillMaxWidth()
-                )
+                // Gender Dropdown
+                ExposedDropdownMenuBox(
+                    expanded = vaccinatedExpanded,
+                    onExpandedChange = { vaccinatedExpanded = !vaccinatedExpanded }
+                ) {
+                    OutlinedTextField(
+                        value = if (vaccinated) "Vaccinated" else "Not vaccinated",
+                        onValueChange = { },
+                        label = { Text("Vaccinated") },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .menuAnchor(MenuAnchorType.PrimaryNotEditable),
+                        readOnly = true,
+                        trailingIcon = {
+                            ExposedDropdownMenuDefaults.TrailingIcon(expanded = vaccinatedExpanded)
+                        }
+                    )
+                    ExposedDropdownMenu(
+                        expanded = vaccinatedExpanded,
+                        onDismissRequest = { vaccinatedExpanded = false }
+                    ) {
+                        DropdownMenuItem(
+                            text = { Text("Vaccinated") },
+                            onClick = {
+                                vaccinated = true
+                                vaccinatedExpanded = false
+                            }
+                        )
+                        DropdownMenuItem(
+                            text = { Text("Not vaccinated") },
+                            onClick = {
+                                vaccinated = false
+                                vaccinatedExpanded = false
+                            }
+                        )
+                    }
+                }
 
                 Spacer(modifier = Modifier.height(16.dp))
             }
 
-            // Divider
             HorizontalDivider(thickness = 1.dp)
 
-            // Submit Button
             Button(
                 onClick = {
-                    val listing = ListingsResponse.Listing(
-                        id = 0, // Placeholder: ID should be generated by backend
-                        name = name,
-                        type = ListingsResponse.AnimalType.valueOf(type.uppercase()),
-                        breed = breed,
-                        gender = ListingsResponse.Gender.valueOf(gender.uppercase()),
-                        birthDate = birthDate,
-                        weight = weight.toDoubleOrNull() ?: 0.0,
-                        description = description,
-                        listingType = ListingsResponse.ListingType.valueOf(listingType.uppercase()),
-                        status = "available",
-                        lastSeenLocation = null,
-                        lastSeenDate = null,
-                        listingDate = "",
-                        age = 0 // Placeholder: Calculate based on birthDate
+                    viewModel.addAdoptionListing(
+                        name,
+                        type!!,
+                        breed,
+                        birthDate,
+                        weight.toDouble(),
+                        gender!!,
+                        image,
+                        description,
+                        vaccinated
                     )
                 },
                 modifier = Modifier
                     .padding(horizontal = 16.dp, vertical = 8.dp)
                     .fillMaxWidth(),
-                enabled = name.isNotBlank() && type.isNotBlank() && breed.isNotBlank() &&
-                        gender.isNotBlank() && birthDate.isNotBlank() && weight.isNotBlank() &&
-                        description.isNotBlank() && listingType.isNotBlank()
+                enabled = name.isNotBlank() && type != null && breed.isNotBlank() &&
+                        gender != null && birthDate.isNotBlank() &&
+                        weight.isNotBlank() && description.isNotBlank()
             ) {
                 Text("SUBMIT LISTING")
             }
         }
-    }
-}
 
-@Composable
-fun ImagePickerCarousel(
-    images: List<PlatformFile>,
-    onAddImage: () -> Unit,
-    onRemoveImage: (Int) -> Unit
-) {
-    val showPicker = images.size < 5
-    val items = if (showPicker) images + listOf("picker") else images
-    val pagerState = rememberPagerState(pageCount = { items.size })
-
-    Column(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(250.dp)
-                .clip(RoundedCornerShape(12.dp))
-                .background(Color.LightGray)
-        ) {
-            if (items.isEmpty()) {
-                // Placeholder when no images and no picker (unlikely)
-                Text(
-                    text = "No images selected",
-                    modifier = Modifier.align(Alignment.Center),
-                    color = Color.Gray,
-                    fontSize = 16.sp
-                )
-            } else {
-                HorizontalPager(
-                    state = pagerState,
-                    modifier = Modifier.fillMaxSize()
-                ) { page ->
-                    if (page < images.size) {
-                        // Display image with remove button
-                        Box(
-                            modifier = Modifier.fillMaxSize()
-                        ) {
-                            AsyncImage(
-                                model = images[page],
-                                contentDescription = "Image preview",
-                                modifier = Modifier.fillMaxWidth()
-                            )
-                            IconButton(
-                                onClick = { onRemoveImage(page) },
-                                modifier = Modifier
-                                    .align(Alignment.TopEnd)
-                                    .padding(8.dp)
-                                    .size(24.dp)
-                                    .background(
-                                        color = Color.Black.copy(alpha = 0.6f),
-                                        shape = CircleShape
-                                    )
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Filled.Close,
-                                    contentDescription = "Remove image",
-                                    tint = Color.White,
-                                    modifier = Modifier.size(16.dp)
-                                )
-                            }
-                        }
-                    } else {
-                        // Image picker card
-                        Box(
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .clip(RoundedCornerShape(12.dp))
-                                .border(
-                                    width = 2.dp,
-                                    color = MaterialTheme.colorScheme.outline,
-                                    shape = RoundedCornerShape(12.dp)
-                                )
-                                .background(MaterialTheme.colorScheme.surface)
-                                .clickable { onAddImage() }
-                        ) {
-                            Column(
-                                modifier = Modifier.align(Alignment.Center),
-                                horizontalAlignment = Alignment.CenterHorizontally
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Filled.Add,
-                                    contentDescription = "Add image",
-                                    tint = MaterialTheme.colorScheme.primary,
-                                    modifier = Modifier.size(48.dp)
-                                )
-                                Text(
-                                    text = "Attach image",
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = MaterialTheme.colorScheme.onSurface,
-                                    textAlign = TextAlign.Center
-                                )
-                            }
-                        }
-                    }
-                }
+        when (addAdoptionListingScreenState) {
+            AddAdoptionListingScreenViewModel.AddAdoptionListingScreenState.Idle -> Unit
+            AddAdoptionListingScreenViewModel.AddAdoptionListingScreenState.Loading -> Loading()
+            is AddAdoptionListingScreenViewModel.AddAdoptionListingScreenState.Error -> {
+                val error =
+                    (addAdoptionListingScreenState as AddAdoptionListingScreenViewModel.AddAdoptionListingScreenState.Error).error.message
+                MinimalDialog(error)
             }
-        }
 
-        // Dots Indicator
-        if (items.isNotEmpty()) {
-            Spacer(modifier = Modifier.height(8.dp))
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                modifier = Modifier.padding(vertical = 8.dp)
-            ) {
-                items.forEachIndexed { index, _ ->
-                    Box(
-                        modifier = Modifier
-                            .size(8.dp)
-                            .clip(CircleShape)
-                            .background(
-                                if (index == pagerState.currentPage) {
-                                    MaterialTheme.colorScheme.primary
-                                } else {
-                                    Color.Gray.copy(alpha = 0.3f)
-                                }
-                            )
-                    )
+            is AddAdoptionListingScreenViewModel.AddAdoptionListingScreenState.Success -> {
+                MinimalDialog("Ad was successfully published") {
+                    onNavigateBack()
+                    viewModel.resetState()
                 }
             }
         }

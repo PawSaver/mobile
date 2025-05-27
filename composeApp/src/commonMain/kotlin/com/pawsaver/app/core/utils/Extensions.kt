@@ -1,7 +1,9 @@
 package com.pawsaver.app.core.utils
 
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -12,20 +14,29 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.pawsaver.app.core.data.ApiData
+import com.pawsaver.app.core.ui.components.MinimalDialog
+import dev.jordond.compass.Place
+import kotlinx.coroutines.runBlocking
+import org.jetbrains.compose.resources.StringArrayResource
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.getString
+import org.jetbrains.compose.resources.getStringArray
+import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.currentKoinScope
+import pawsaver.composeapp.generated.resources.Res
+import pawsaver.composeapp.generated.resources.loading
 
 
 @Composable
-fun Modifier.inputFieldPaddings(isSupportingTextEnabled: Boolean = true): Modifier {
-    return this.padding(
+fun Modifier.inputFieldPaddings(isSupportingTextEnabled: Boolean = true): Modifier =
+    this.padding(
         PaddingValues(
             start = 16.dp,
             top = 0.dp,
             end = 16.dp,
-            bottom = if (isSupportingTextEnabled) 0.dp else 16.dp
-        )
+            bottom = if (isSupportingTextEnabled) 0.dp else 16.dp,
+        ),
     )
-}
 
 @Composable
 inline fun <reified T : ViewModel> koinViewModel(): T {
@@ -58,7 +69,42 @@ fun String?.toErrorText() {
         Text(
             modifier = Modifier.fillMaxWidth(),
             text = this,
-            color = MaterialTheme.colorScheme.error
+            color = MaterialTheme.colorScheme.error,
         )
     }
 }
+
+@Composable
+fun Loading() = MinimalDialog(stringResource(Res.string.loading), true)
+
+@Composable
+fun DefaultSpacer() = Spacer(modifier = Modifier.height(16.dp))
+
+fun getStringBlocking(key: StringResource) = runBlocking { getString(key) }
+
+fun getStringArrayBlocking(key: StringArrayResource) = runBlocking { getStringArray(key) }
+
+fun Place?.formattedAddress(): String {
+    this?.let {
+        return listOfNotNull(
+            subThoroughfare,
+            thoroughfare,
+            subLocality,
+            locality,
+            subAdministrativeArea,
+            administrativeArea,
+            postalCode,
+            country,
+        ).joinToString(", ")
+    }
+    return ""
+}
+
+fun String.getInitials(): String =
+    this
+        .trim()
+        .split(Regex("\\s+"))
+        .filter { it.isNotEmpty() }
+        .take(2)
+        .map { it.first().uppercaseChar() }
+        .joinToString("")

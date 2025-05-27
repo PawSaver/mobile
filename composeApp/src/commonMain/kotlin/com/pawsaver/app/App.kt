@@ -7,12 +7,14 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.rememberNavController
 import coil3.ImageLoader
 import coil3.compose.setSingletonImageLoaderFactory
+import com.pawsaver.app.core.di.appModule
 import com.pawsaver.app.core.ui.AppTheme
 import com.pawsaver.app.feature.login.ui.LoginRouting
 import com.pawsaver.app.feature.login.ui.loginRouting
 import com.pawsaver.app.feature.main.mainRouting
 import io.github.vinceglb.filekit.coil.addPlatformFileSupport
 import org.jetbrains.compose.ui.tooling.preview.Preview
+import org.koin.compose.KoinApplication
 import org.koin.compose.KoinContext
 
 @Composable
@@ -24,11 +26,12 @@ fun App() {
                 addPlatformFileSupport()
             }
             .build()
-
     }
 
     AppTheme {
-        KoinContext {
+        KoinApplication(application = {
+            modules(appModule)
+        }) {
             val navController = rememberNavController()
             NavHost(
                 navController = navController,

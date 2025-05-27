@@ -7,13 +7,15 @@ import com.pawsaver.app.core.data.ApiData
 import com.pawsaver.app.core.data.CustomApiException
 import com.pawsaver.app.core.network.PawsaverApi
 import com.pawsaver.app.feature.main.data.ProfileResponse
+import com.russhwolf.settings.Settings
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 class ProfileScreenViewModel(
-    private val pawsaverApi: PawsaverApi
+    private val pawsaverApi: PawsaverApi,
+    private val settings: Settings
 ) : ViewModel() {
 
     private val _profileScreenState: MutableStateFlow<ProfileScreenState> =
@@ -55,6 +57,10 @@ class ProfileScreenViewModel(
                     _profileScreenState.update { ProfileScreenState.Error(error) }
                 }
         }
+    }
+
+    fun signOut() {
+        settings.clear()
     }
 
     fun resetState() {

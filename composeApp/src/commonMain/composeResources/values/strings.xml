@@ -1,0 +1,93 @@
+<resources>
+    <!-- App Name  -->
+    <string name="app_name">PawSaver</string>
+
+    <!-- General  -->
+    <string name="loading">Loading</string>
+    <string name="email">Email</string>
+    <string name="password">Password</string>
+    <string name="password_visibility">Toggle password visibility</string>
+    <string name="back_arrow">Navigate back</string>
+    <string name="close">Close</string>
+    <string name="cancel">Cancel</string>
+    <string name="apply">Apply</string>
+
+    <!-- Sign In Screen  -->
+    <string name="welcome_title">Welcome to PawSaver</string>
+    <string name="welcome_subtitle">Please sign in to continue</string>
+    <string name="remember_me">Remember me?</string>
+    <string name="forgot_password">Forgot password?</string>
+    <string name="sign_in">Sign in</string>
+    <string name="sign_up">Sign up</string>
+    <string name="sign_up_shelter">Sign up as shelter</string>
+    <string name="guest">Continue as guest</string>
+
+    <!-- Sign Up Screen  -->
+    <string name="signup_title">Sign Up</string>
+    <string name="signup_subtitle">Please provide your details to create an account</string>
+    <string name="first_name">First name</string>
+    <string name="last_name">Last name</string>
+    <string name="phone">Phone</string>
+    <string name="verify_password">Verify Password</string>
+    <string name="password_mismatch">Passwords do not match</string>
+
+    <!-- Shelter Sign Up Screen  -->
+    <string name="shelter_signup_title">Sign Up as Shelter</string>
+    <string name="shelter_signup_subtitle">Please provide your details to create an account</string>
+    <string name="shelter_name">Shelter name</string>
+    <string name="shelter_number">Phone</string>
+
+    <!-- Forgot Password Screen  -->
+    <string name="forgot_password_title">Forgot Password</string>
+    <string name="forgot_password_subtitle">Enter your email to reset your password</string>
+    <string name="get_reset_code_button">Get reset code</string>
+
+    <!-- Reset Password Screen  -->
+    <string name="reset_password_title">Reset Password</string>
+    <string name="reset_password_subtitle">Enter the code sent to your email</string>
+    <string name="verify_email">Verify email</string>
+
+    <!-- New Password Screen  -->
+    <string name="new_password_title">New Password</string>
+    <string name="new_password_subtitle">Enter your new password</string>
+    <string name="set_new_password">Set new password</string>
+
+    <!-- Home Screen  -->
+    <string name="search">Search</string>
+    <string name="search_icon">Search icon</string>
+    <string name="clear_search">Clear search text</string>
+    <string name="type">Type%1$s</string>
+    <string name="type_title">Select Animal Type</string>
+    <string-array name="types">
+        <item>Dog</item>
+        <item>Cat</item>
+        <item>Parrot</item>
+        <item>Turtle</item>
+        <item>Rabbit</item>
+        <item>Fish</item>
+        <item>Hamster</item>
+        <item>Other</item>
+    </string-array>
+    <string name="breed">Breed%1$s</string>
+    <string name="breed_hint">Breed</string>
+    <string name="breed_title">Select Breed</string>
+    <string name="gender">Gender%1$s</string>
+    <string name="gender_title">Select Gender</string>
+    <string-array name="genders">
+        <item>Male</item>
+        <item>Female</item>
+    </string-array>
+    <string name="weight">Weight: %1$d - %2$d kg</string>
+    <string name="weight_title">Select Weight Range (kg)</string>
+    <string name="weight_selected">Selected: %1$d - %2$d kg</string>
+    <string name="age">Age: %1$d - %2$d yrs</string>
+    <string name="age_title">Select Age Range (years)</string>
+    <string name="age_selected">Selected: %1$d - %2$d years</string>
+    <string name="no_pets_filter">No pets found for your search criteria. Try adjusting your filters.</string>
+    <string name="no_pets">No pets available for adoption.</string>
+
+    <!-- Lost Screen  -->
+    <string name="no_lost_pets">No lost pets are reported ☺️</string>
+
+
+</resources>

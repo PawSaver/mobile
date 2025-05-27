@@ -38,49 +38,147 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
-import com.pawsaver.app.core.ui.components.MinimalDialog
+import com.pawsaver.app.core.utils.Loading
+import com.pawsaver.app.core.utils.getStringArrayBlocking
 import com.pawsaver.app.core.utils.koinViewModel
-import com.pawsaver.app.feature.main.data.ListingsResponse
-import com.pawsaver.app.feature.main.ui.components.PetCard
+import com.pawsaver.app.feature.main.data.AnimalType
+import com.pawsaver.app.feature.main.data.Gender
+import com.pawsaver.app.feature.main.ui.components.AdoptionPetCard
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import org.jetbrains.compose.resources.stringArrayResource
+import org.jetbrains.compose.resources.stringResource
+import pawsaver.composeapp.generated.resources.Res
+import pawsaver.composeapp.generated.resources.age
+import pawsaver.composeapp.generated.resources.age_selected
+import pawsaver.composeapp.generated.resources.age_title
+import pawsaver.composeapp.generated.resources.apply
+import pawsaver.composeapp.generated.resources.breed
+import pawsaver.composeapp.generated.resources.breed_hint
+import pawsaver.composeapp.generated.resources.breed_title
+import pawsaver.composeapp.generated.resources.cancel
+import pawsaver.composeapp.generated.resources.clear_search
+import pawsaver.composeapp.generated.resources.gender
+import pawsaver.composeapp.generated.resources.gender_title
+import pawsaver.composeapp.generated.resources.genders
+import pawsaver.composeapp.generated.resources.no_pets
+import pawsaver.composeapp.generated.resources.no_pets_filter
+import pawsaver.composeapp.generated.resources.search
+import pawsaver.composeapp.generated.resources.search_icon
+import pawsaver.composeapp.generated.resources.type
+import pawsaver.composeapp.generated.resources.type_title
+import pawsaver.composeapp.generated.resources.types
+import pawsaver.composeapp.generated.resources.weight
+import pawsaver.composeapp.generated.resources.weight_selected
+import pawsaver.composeapp.generated.resources.weight_title
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HomeScreen(
     onNavigateToDetailsScreen: (id: Int) -> Unit,
-    errorHandler: (String) -> Unit
+    errorHandler: (String) -> Unit,
+    viewModel: HomeScreenViewModel = koinViewModel()
 ) {
-
-    val viewModel = koinViewModel<HomeScreenViewModel>()
     val homeScreenState by viewModel.homeScreenState.collectAsState()
     var searchQuery by remember { mutableStateOf("") }
-    var listingItems by remember { mutableStateOf(emptyList<ListingsResponse.Listing>()) }
-
-    var selectedType by remember { mutableStateOf<String?>(null) }
+    var selectedType by remember { mutableStateOf<AnimalType?>(null) }
     var selectedBreed by remember { mutableStateOf<String?>(null) }
-    var selectedGender by remember { mutableStateOf<String?>(null) }
+    var selectedGender by remember { mutableStateOf<Gender?>(null) }
     var weightRange by remember { mutableStateOf(0f..100f) }
     var ageRange by remember { mutableStateOf(0f..20f) }
+    var isVaccinated by remember { mutableStateOf<Boolean?>(null) } // null means "All", true means "Vaccinated Only"
+
+    // Use mutableStateOf with a MutableList instead of mutableStateListOf
+    var breeds by remember { mutableStateOf<MutableList<String>>(mutableListOf()) }
 
     var showTypeDialog by remember { mutableStateOf(false) }
     var showBreedDialog by remember { mutableStateOf(false) }
     var showGenderDialog by remember { mutableStateOf(false) }
     var showWeightDialog by remember { mutableStateOf(false) }
     var showAgeDialog by remember { mutableStateOf(false) }
+    var showVaccinationDialog by remember { mutableStateOf(false) }
 
-    val breedsByType = mapOf(
-        "dog" to listOf("Labrador", "German Shepherd", "Bulldog"),
-        "cat" to listOf("Persian", "Siamese", "Maine Coon"),
-        "parrot" to listOf("African Grey", "Macaw", "Cockatoo"),
-        "turtle" to listOf("Red-Eared Slider", "Box Turtle"),
-        "rabbit" to listOf("Holland Lop", "Dutch", "Lionhead"),
-        "fish" to listOf("Goldfish", "Betta", "Guppy"),
-        "hamster" to listOf("Syrian", "Dwarf", "Roborovski"),
-        "other" to listOf("Unknown")
-    )
+    // Dynamic breedsByType map based on fetched breeds
+    var breedsByType by remember { mutableStateOf(mapOf<String, List<String>>()) }
+
+    // State for breed fetching
+    var isFetchingBreeds by remember { mutableStateOf(false) }
+    var breedFetchError by remember { mutableStateOf<String?>(null) }
+
+    // Fetch breeds when selectedType changes
+    LaunchedEffect(selectedType) {
+        if (selectedType != null) {
+            isFetchingBreeds = true
+            breedFetchError = null
+            try {
+                val fetchedBreeds = viewModel.getSpecies(selectedType!!)
+                breeds.clear()
+                breeds.addAll(fetchedBreeds)
+                breedsByType = breedsByType + (selectedType!!.name.lowercase() to fetchedBreeds)
+            } catch (e: Exception) {
+                breedFetchError = e.message ?: "Failed to fetch breeds"
+                errorHandler(breedFetchError!!)
+            } finally {
+                isFetchingBreeds = false
+            }
+        } else {
+            breeds.clear()
+            breedsByType = emptyMap()
+            selectedBreed = null // Reset breed when type is cleared
+        }
+    }
+
+    // Create Flows for each state
+    val searchQueryFlow = snapshotFlow { searchQuery }
+    val selectedTypeFlow = snapshotFlow { selectedType }
+    val selectedBreedFlow = snapshotFlow { selectedBreed }
+    val selectedGenderFlow = snapshotFlow { selectedGender }
+    val weightRangeFlow = snapshotFlow { weightRange }
+    val ageRangeFlow = snapshotFlow { ageRange }
+    val isVaccinatedFlow = snapshotFlow { isVaccinated }
+
+    // Combine Flows and trigger getAdoptionAnimals on change
+    LaunchedEffect(Unit) {
+        combine(
+            searchQueryFlow,
+            selectedTypeFlow,
+            selectedBreedFlow,
+            selectedGenderFlow,
+            weightRangeFlow,
+            ageRangeFlow,
+            isVaccinatedFlow
+        ) { values ->
+            arrayOf(
+                values[0] as String,
+                values[1] as AnimalType?,
+                values[2] as String?,
+                values[3] as Gender?,
+                values[4] as ClosedFloatingPointRange<Float>,
+                values[5] as ClosedFloatingPointRange<Float>,
+                values[6] as Boolean?
+            )
+        }
+            .distinctUntilChanged()
+            .collect {
+                viewModel.getAdoptionAnimals(
+                    page = 1,
+                    type = selectedType?.name?.lowercase(),
+                    breed = selectedBreed,
+                    gender = selectedGender?.name?.lowercase(),
+                    minAge = if (ageRange.start == 0f && ageRange.endInclusive == 20f) null else ageRange.start.toInt(),
+                    maxAge = if (ageRange.start == 0f && ageRange.endInclusive == 20f) null else ageRange.endInclusive.toInt(),
+                    minWeight = if (weightRange.start == 0f && weightRange.endInclusive == 100f) null else weightRange.start,
+                    maxWeight = if (weightRange.start == 0f && weightRange.endInclusive == 100f) null else weightRange.endInclusive,
+                    search = if (searchQuery.isBlank()) null else searchQuery,
+                    isVaccinated = isVaccinated // Pass the vaccination filter
+                )
+            }
+    }
 
     Column(
         modifier = Modifier
@@ -97,13 +195,13 @@ fun HomeScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 16.dp),
-                placeholder = { Text("Search") },
+                placeholder = { Text(stringResource(Res.string.search)) },
                 singleLine = true,
                 trailingIcon = {
                     if (searchQuery.isEmpty()) {
                         Icon(
                             Icons.Default.Search,
-                            contentDescription = "Search icon"
+                            contentDescription = stringResource(Res.string.search_icon)
                         )
                     } else {
                         IconButton(
@@ -111,7 +209,7 @@ fun HomeScreen(
                         ) {
                             Icon(
                                 Icons.Default.Clear,
-                                contentDescription = "Clear search text"
+                                contentDescription = stringResource(Res.string.clear_search)
                             )
                         }
                     }
@@ -126,16 +224,31 @@ fun HomeScreen(
                     FilterChip(
                         selected = selectedType != null,
                         onClick = { showTypeDialog = true },
-                        label = { Text("Type${selectedType?.let { ": $it" } ?: ""}") }
+                        label = {
+                            Text(
+                                stringResource(
+                                    Res.string.type,
+                                    selectedType?.let { ": ${it.getPrettyName()}" } ?: ""
+                                )
+                            )
+                        }
                     )
                 }
 
                 if (selectedType != null) {
                     item {
                         FilterChip(
-                            selected = selectedBreed != null,
+                            selected = selectedBreed.isNullOrBlank().not(),
                             onClick = { showBreedDialog = true },
-                            label = { Text("Breed${selectedBreed?.let { ": $it" } ?: ""}") }
+                            label = {
+                                Text(
+                                    stringResource(
+                                        Res.string.breed,
+                                        selectedBreed?.let { ": $it" } ?: ""
+                                    )
+                                )
+                            },
+                            enabled = !isFetchingBreeds && breedFetchError == null
                         )
                     }
                 }
@@ -144,7 +257,14 @@ fun HomeScreen(
                     FilterChip(
                         selected = selectedGender != null,
                         onClick = { showGenderDialog = true },
-                        label = { Text("Gender${selectedGender?.let { ": $it" } ?: ""}") }
+                        label = {
+                            Text(
+                                stringResource(
+                                    Res.string.gender,
+                                    selectedGender?.let { ": $it" } ?: ""
+                                )
+                            )
+                        }
                     )
                 }
 
@@ -152,7 +272,15 @@ fun HomeScreen(
                     FilterChip(
                         selected = weightRange != 0f..100f,
                         onClick = { showWeightDialog = true },
-                        label = { Text("Weight: ${weightRange.start.toInt()}-${weightRange.endInclusive.toInt()} kg") }
+                        label = {
+                            Text(
+                                stringResource(
+                                    Res.string.weight,
+                                    weightRange.start.toInt(),
+                                    weightRange.endInclusive.toInt()
+                                )
+                            )
+                        }
                     )
                 }
 
@@ -160,45 +288,82 @@ fun HomeScreen(
                     FilterChip(
                         selected = ageRange != 0f..20f,
                         onClick = { showAgeDialog = true },
-                        label = { Text("Age: ${ageRange.start.toInt()}-${ageRange.endInclusive.toInt()} yrs") }
+                        label = {
+                            Text(
+                                stringResource(
+                                    Res.string.age,
+                                    ageRange.start.toInt(),
+                                    ageRange.endInclusive.toInt()
+                                )
+                            )
+                        }
+                    )
+                }
+
+                item {
+                    FilterChip(
+                        selected = isVaccinated != null,
+                        onClick = { showVaccinationDialog = true },
+                        label = {
+                            Text(
+                                if (isVaccinated == null) "Vaccination"
+                                else if (isVaccinated == true) "Vaccinated Only"
+                                else "Vaccination: All"
+                            )
+                        }
                     )
                 }
             }
         }
 
-        if (listingItems.isNotEmpty()) {
-            LazyColumn(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp)
-            ) {
-                items(listingItems) {
-                    PetCard(it) {
-                        onNavigateToDetailsScreen(it.id)
+        when (homeScreenState) {
+            HomeScreenViewModel.HomeScreenState.Idle -> Unit
+            HomeScreenViewModel.HomeScreenState.Loading -> Loading()
+            is HomeScreenViewModel.HomeScreenState.Success -> {
+                val listingItems =
+                    (homeScreenState as HomeScreenViewModel.HomeScreenState.Success).response.results
+                if (listingItems.isNotEmpty()) {
+                    LazyColumn(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp)
+                    ) {
+                        items(listingItems) {
+                            AdoptionPetCard(it) {
+                                onNavigateToDetailsScreen(it.id)
+                            }
+                        }
+                    }
+                } else if (
+                    selectedType != null ||
+                    selectedBreed != null ||
+                    selectedGender != null ||
+                    weightRange != 0f..100f ||
+                    ageRange != 0f..20f ||
+                    isVaccinated != null
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize(),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(stringResource(Res.string.no_pets_filter))
+                    }
+                } else {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize(),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(stringResource(Res.string.no_pets))
                     }
                 }
             }
-        } else if (
-            selectedType != null ||
-            selectedBreed != null ||
-            selectedGender != null ||
-            weightRange != 0f..100f ||
-            ageRange != 0f..20f
-        ) {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize(),
-                contentAlignment = Alignment.Center
-            ) {
-                Text("No pets found for your search criteria. Try adjusting your filters.")
-            }
-        } else {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize(),
-                contentAlignment = Alignment.Center
-            ) {
-                Text("No pets available for adoption.")
+
+            is HomeScreenViewModel.HomeScreenState.Error -> {
+                val errorMessage =
+                    (homeScreenState as HomeScreenViewModel.HomeScreenState.Error).error.message
+                errorHandler.invoke(errorMessage)
             }
         }
     }
@@ -214,39 +379,42 @@ fun HomeScreen(
                     modifier = Modifier.padding(16.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    Text("Select Animal Type", style = MaterialTheme.typography.titleMedium)
-                    val types = listOf(
-                        "dog",
-                        "cat",
-                        "parrot",
-                        "turtle",
-                        "rabbit",
-                        "fish",
-                        "hamster",
-                        "other"
+                    Text(
+                        stringResource(Res.string.type_title),
+                        style = MaterialTheme.typography.titleMedium
                     )
-                    types.forEach { type ->
+                    var tempType by remember { mutableStateOf(selectedType) }
+                    stringArrayResource(Res.array.types).forEachIndexed { index, type ->
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             RadioButton(
-                                selected = selectedType == type,
+                                selected = tempType?.getPrettyName() == type,
                                 onClick = {
-                                    selectedType = type
-                                    selectedBreed = null
-                                    showTypeDialog = false
+                                    tempType = AnimalType.entries[index]
                                 }
                             )
-                            Text(type.replaceFirstChar { if (it.isLowerCase()) it.titlecase() else it.toString() })
+                            Text(type)
                         }
                     }
                     Spacer(Modifier.height(8.dp))
-                    Button(
-                        onClick = { showTypeDialog = false },
-                        modifier = Modifier.align(Alignment.End)
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.End,
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text("Close")
+                        TextButton(onClick = { showTypeDialog = false }) {
+                            Text(stringResource(Res.string.cancel))
+                        }
+                        TextButton(
+                            onClick = {
+                                selectedType = tempType
+                                showTypeDialog = false
+                            }
+                        ) {
+                            Text(stringResource(Res.string.apply))
+                        }
                     }
                 }
             }
@@ -264,65 +432,78 @@ fun HomeScreen(
                     modifier = Modifier.padding(16.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    Text("Select Breed", style = MaterialTheme.typography.titleMedium)
+                    Text(
+                        stringResource(Res.string.breed_title),
+                        style = MaterialTheme.typography.titleMedium
+                    )
 
-                    var expanded by remember { mutableStateOf(false) }
-                    var selectedBreedText by remember { mutableStateOf(selectedBreed ?: "") }
+                    if (isFetchingBreeds) {
+                        Text("Loading breeds...")
+                    } else if (breedFetchError != null) {
+                        Text("Error: $breedFetchError")
+                    } else {
+                        var expanded by remember { mutableStateOf(false) }
+                        var tempBreed by remember { mutableStateOf(selectedBreed ?: "") }
 
-                    val allBreeds = breedsByType[selectedType] ?: emptyList()
-                    val filteredBreeds = allBreeds.filter {
-                        it.contains(selectedBreedText, ignoreCase = true)
-                    }
+                        val allBreeds = breedsByType[selectedType!!.name.lowercase()] ?: emptyList()
+                        val filteredBreeds = allBreeds.filter {
+                            it.contains(tempBreed, ignoreCase = true)
+                        }
 
-                    LaunchedEffect(selectedBreedText, selectedType) {
-                        selectedBreed =
-                            if (selectedBreedText.isNotBlank() && selectedBreedText !in allBreeds) {
-                                "Other"
-                            } else {
-                                selectedBreedText
-                            }
-                    }
-
-                    ExposedDropdownMenuBox(
-                        expanded = expanded,
-                        onExpandedChange = { expanded = !expanded }
-                    ) {
-                        OutlinedTextField(
-                            value = selectedBreedText,
-                            onValueChange = {
-                                selectedBreedText = it
-                                expanded = true
-                            },
-                            label = { Text("Breed") },
-                            modifier = Modifier
-                                .menuAnchor(MenuAnchorType.PrimaryEditable)
-                                .fillMaxWidth()
-                        )
-
-                        ExposedDropdownMenu(
-                            expanded = expanded && filteredBreeds.isNotEmpty(),
-                            onDismissRequest = { expanded = false }
+                        ExposedDropdownMenuBox(
+                            expanded = expanded,
+                            onExpandedChange = { expanded = !expanded }
                         ) {
-                            filteredBreeds.forEach { breed ->
-                                DropdownMenuItem(
-                                    text = { Text(breed) },
-                                    onClick = {
-                                        selectedBreed = breed
-                                        selectedBreedText = breed
-                                        expanded = false
-                                        showBreedDialog = false
-                                    }
-                                )
+                            OutlinedTextField(
+                                value = tempBreed,
+                                onValueChange = {
+                                    tempBreed = it
+                                    expanded = true
+                                },
+                                label = { Text(stringResource(Res.string.breed_hint)) },
+                                modifier = Modifier
+                                    .menuAnchor(MenuAnchorType.PrimaryEditable)
+                                    .fillMaxWidth()
+                            )
+
+                            ExposedDropdownMenu(
+                                expanded = expanded && filteredBreeds.isNotEmpty(),
+                                onDismissRequest = { expanded = false }
+                            ) {
+                                filteredBreeds.forEach { breed ->
+                                    DropdownMenuItem(
+                                        text = { Text(breed) },
+                                        onClick = {
+                                            tempBreed = breed
+                                            expanded = false
+                                        }
+                                    )
+                                }
                             }
                         }
-                    }
 
-                    Spacer(Modifier.height(8.dp))
-                    Button(
-                        onClick = { showBreedDialog = false },
-                        modifier = Modifier.align(Alignment.End)
-                    ) {
-                        Text("Close")
+                        Spacer(Modifier.height(8.dp))
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.End,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            TextButton(onClick = { showBreedDialog = false }) {
+                                Text(stringResource(Res.string.cancel))
+                            }
+                            TextButton(
+                                onClick = {
+                                    selectedBreed = if (tempBreed.isNotBlank() && tempBreed !in allBreeds) {
+                                        getStringArrayBlocking(Res.array.types)[7]
+                                    } else {
+                                        tempBreed
+                                    }
+                                    showBreedDialog = false
+                                }
+                            ) {
+                                Text(stringResource(Res.string.apply))
+                            }
+                        }
                     }
                 }
             }
@@ -340,29 +521,42 @@ fun HomeScreen(
                     modifier = Modifier.padding(16.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    Text("Select Gender", style = MaterialTheme.typography.titleMedium)
-                    val genders = listOf("male", "female")
-                    genders.forEach { gender ->
+                    Text(
+                        stringResource(Res.string.gender_title),
+                        style = MaterialTheme.typography.titleMedium
+                    )
+                    var tempGender by remember { mutableStateOf(selectedGender) }
+                    stringArrayResource(Res.array.genders).forEachIndexed { index, gender ->
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             RadioButton(
-                                selected = selectedGender == gender,
+                                selected = tempGender?.getPrettyName() == gender,
                                 onClick = {
-                                    selectedGender = gender
-                                    showGenderDialog = false
+                                    tempGender = Gender.entries[index]
                                 }
                             )
-                            Text(gender.replaceFirstChar { if (it.isLowerCase()) it.titlecase() else it.toString() })
+                            Text(gender)
                         }
                     }
                     Spacer(Modifier.height(8.dp))
-                    Button(
-                        onClick = { showGenderDialog = false },
-                        modifier = Modifier.align(Alignment.End)
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.End,
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text("Close")
+                        TextButton(onClick = { showGenderDialog = false }) {
+                            Text(stringResource(Res.string.cancel))
+                        }
+                        TextButton(
+                            onClick = {
+                                selectedGender = tempGender
+                                showGenderDialog = false
+                            }
+                        ) {
+                            Text(stringResource(Res.string.apply))
+                        }
                     }
                 }
             }
@@ -381,7 +575,7 @@ fun HomeScreen(
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     Text(
-                        "Select Weight Range (kg)",
+                        stringResource(Res.string.weight_title),
                         style = MaterialTheme.typography.titleMedium
                     )
                     var tempWeightRange by remember { mutableStateOf(weightRange) }
@@ -392,7 +586,13 @@ fun HomeScreen(
                         steps = 99,
                         modifier = Modifier.fillMaxWidth()
                     )
-                    Text("Selected: ${tempWeightRange.start.toInt()} - ${tempWeightRange.endInclusive.toInt()} kg")
+                    Text(
+                        stringResource(
+                            Res.string.weight_selected,
+                            tempWeightRange.start.toInt(),
+                            tempWeightRange.endInclusive.toInt()
+                        )
+                    )
                     Spacer(Modifier.height(8.dp))
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -400,7 +600,7 @@ fun HomeScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         TextButton(onClick = { showWeightDialog = false }) {
-                            Text("Cancel")
+                            Text(stringResource(Res.string.cancel))
                         }
                         TextButton(
                             onClick = {
@@ -408,7 +608,7 @@ fun HomeScreen(
                                 showWeightDialog = false
                             }
                         ) {
-                            Text("Apply")
+                            Text(stringResource(Res.string.apply))
                         }
                     }
                 }
@@ -428,7 +628,7 @@ fun HomeScreen(
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     Text(
-                        "Select Age Range (years)",
+                        stringResource(Res.string.age_title),
                         style = MaterialTheme.typography.titleMedium
                     )
                     var tempAgeRange by remember { mutableStateOf(ageRange) }
@@ -436,10 +636,16 @@ fun HomeScreen(
                         value = tempAgeRange,
                         onValueChange = { tempAgeRange = it },
                         valueRange = 0f..20f,
-                        steps = 19, // For 0.1 increments
+                        steps = 19,
                         modifier = Modifier.fillMaxWidth()
                     )
-                    Text("Selected: ${tempAgeRange.start.toInt()} - ${tempAgeRange.endInclusive.toInt()} years")
+                    Text(
+                        stringResource(
+                            Res.string.age_selected,
+                            tempAgeRange.start.toInt(),
+                            tempAgeRange.endInclusive.toInt()
+                        )
+                    )
                     Spacer(Modifier.height(8.dp))
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -447,7 +653,7 @@ fun HomeScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         TextButton(onClick = { showAgeDialog = false }) {
-                            Text("Cancel")
+                            Text(stringResource(Res.string.cancel))
                         }
                         TextButton(
                             onClick = {
@@ -455,7 +661,7 @@ fun HomeScreen(
                                 showAgeDialog = false
                             }
                         ) {
-                            Text("Apply")
+                            Text(stringResource(Res.string.apply))
                         }
                     }
                 }
@@ -463,18 +669,62 @@ fun HomeScreen(
         }
     }
 
-    when (homeScreenState) {
-        HomeScreenViewModel.HomeScreenState.Idle -> Unit
-        HomeScreenViewModel.HomeScreenState.Loading -> MinimalDialog("Loading", true)
-        is HomeScreenViewModel.HomeScreenState.Success -> {
-            listingItems =
-                (homeScreenState as HomeScreenViewModel.HomeScreenState.Success).response.results
-        }
-
-        is HomeScreenViewModel.HomeScreenState.Error -> {
-            val errorMessage =
-                (homeScreenState as HomeScreenViewModel.HomeScreenState.Error).error.message
-            errorHandler.invoke(errorMessage)
+    if (showVaccinationDialog) {
+        Dialog(onDismissRequest = { showVaccinationDialog = false }) {
+            Card(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(16.dp)
+            ) {
+                Column(
+                    modifier = Modifier.padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Text(
+                        "Vaccination Filter",
+                        style = MaterialTheme.typography.titleMedium
+                    )
+                    var tempVaccinated by remember { mutableStateOf(isVaccinated) }
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        RadioButton(
+                            selected = tempVaccinated == null,
+                            onClick = { tempVaccinated = null }
+                        )
+                        Text("All")
+                    }
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        RadioButton(
+                            selected = tempVaccinated == true,
+                            onClick = { tempVaccinated = true }
+                        )
+                        Text("Vaccinated Only")
+                    }
+                    Spacer(Modifier.height(8.dp))
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.End,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        TextButton(onClick = { showVaccinationDialog = false }) {
+                            Text(stringResource(Res.string.cancel))
+                        }
+                        TextButton(
+                            onClick = {
+                                isVaccinated = tempVaccinated
+                                showVaccinationDialog = false
+                            }
+                        ) {
+                            Text(stringResource(Res.string.apply))
+                        }
+                    }
+                }
+            }
         }
     }
 }

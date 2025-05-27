@@ -6,11 +6,18 @@ import co.touchlab.kermit.Logger
 import com.pawsaver.app.core.data.ApiData
 import com.pawsaver.app.core.data.CustomApiException
 import com.pawsaver.app.core.network.PawsaverApi
-import com.pawsaver.app.feature.main.data.ListingsResponse
+import com.pawsaver.app.feature.main.data.LostListingsResponse
+import dev.jordond.compass.Priority
+import dev.jordond.compass.geolocation.Geolocator
+import dev.jordond.compass.geolocation.GeolocatorResult
+import dev.jordond.compass.geolocation.mobile
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.IO
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 class LostScreenViewModel(
     private val pawsaverApi: PawsaverApi
@@ -20,21 +27,34 @@ class LostScreenViewModel(
         MutableStateFlow(LostScreenState.Idle)
     val lostScreenState = _lostScreenState.asStateFlow()
 
+    private val geolocator: Geolocator = Geolocator.mobile()
+
     sealed class LostScreenState {
         data object Idle : LostScreenState()
         data object Loading : LostScreenState()
         data class Error(val error: ApiData.Error) : LostScreenState()
-        data class Success(val response: ListingsResponse) : LostScreenState()
+        data class Success(val response: LostListingsResponse) : LostScreenState()
     }
 
     init {
         getLostAnimals()
     }
 
-    fun getLostAnimals(page: Int = 1) {
+    private fun getLostAnimals(page: Int = 1) {
         viewModelScope.launch {
             _lostScreenState.update { LostScreenState.Loading }
-            pawsaverApi.listings(page)
+            val location: GeolocatorResult = withContext(Dispatchers.IO) {
+                 geolocator.current(Priority.HighAccuracy)
+            }
+            val coordinates = location.getOrNull()?.coordinates
+            val latitude: Float? = coordinates?.latitude?.toFloat()
+            val longitude: Float? = coordinates?.longitude?.toFloat()
+
+            pawsaverApi.getLostListings(
+                page,
+                latitude,
+                longitude
+            )
                 .onSuccess { response ->
                     Logger.d("Listing get successful: ${response.data}")
                     _lostScreenState.update { LostScreenState.Success(response.data) }
