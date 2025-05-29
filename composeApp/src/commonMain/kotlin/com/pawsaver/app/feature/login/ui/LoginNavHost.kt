@@ -4,7 +4,7 @@ import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.composable
 import androidx.navigation.toRoute
-import com.pawsaver.app.feature.main.MainRouting
+import com.pawsaver.app.feature.main.ui.MainRouting
 import kotlinx.serialization.Serializable
 
 sealed interface LoginRouting {
@@ -38,9 +38,7 @@ fun NavGraphBuilder.loginRouting(navController: NavHostController) {
             onNavigateToShelterSignUp = { navController.navigate(LoginRouting.ShelterSignUp) },
             onNavigateToHomeScreen = {
                 navController.navigate(MainRouting.Main) {
-                    popUpTo(navController.graph.startDestinationId) {
-                        inclusive = true
-                    }
+                    popUpTo<LoginRouting.SignIn> { inclusive = true }
                 }
             }
         )
@@ -71,9 +69,7 @@ fun NavGraphBuilder.loginRouting(navController: NavHostController) {
             onNavigateBack = { navController.navigateUp() },
             onNavigateToHomeScreen = {
                 navController.navigate(MainRouting.Main) {
-                    popUpTo(navController.graph.startDestinationId) {
-                        inclusive = true
-                    }
+                    popUpTo<LoginRouting.SignIn> { inclusive = true }
                 }
             }
         )

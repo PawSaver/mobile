@@ -1,4 +1,4 @@
-package com.pawsaver.app.feature.main
+package com.pawsaver.app.feature.main.ui
 
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountCircle
@@ -15,9 +15,6 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
-import com.pawsaver.app.feature.main.ui.HomeScreen
-import com.pawsaver.app.feature.main.ui.LostScreen
-import com.pawsaver.app.feature.main.ui.ProfileScreen
 import kotlinx.serialization.Serializable
 
 @Serializable
@@ -42,7 +39,7 @@ fun BottomNavHost(
     onNavigateToMyAds: () -> Unit,
     onNavigateToBookmarks: () -> Unit,
     onNavigateToSignInScreen: () -> Unit,
-    errorHandler: (String) -> Unit,
+    errorHandler: (String, resetState: (() -> Unit)?) -> Unit,
 ) {
     NavHost(
         navController = navController,

@@ -37,6 +37,7 @@ import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.client.plugins.defaultRequest
 import io.ktor.client.plugins.logging.LogLevel
 import io.ktor.client.plugins.logging.Logging
+import io.ktor.client.request.HttpRequestBuilder
 import io.ktor.client.request.forms.MultiPartFormDataContent
 import io.ktor.client.request.forms.formData
 import io.ktor.client.request.get
@@ -104,19 +105,40 @@ class PawsaverApi(
         }
     }
 
+    private fun HttpRequestBuilder.addAuthToken() {
+        settings.getStringOrNull("accessToken")?.let {
+            header("Authorization", "Bearer $it")
+        }
+    }
+
     suspend fun login(email: String, password: String): Result<ApiData.Response<SignInResponse>> {
-        return safeApiCall {
+        return safeApiCall<SignInResponse> {
             httpClient.post(LOGIN_ENDPOINT) {
                 setBody(SignInBody(email, password))
+            }
+        }.also {
+            it.onSuccess { response ->
+                settings.putString("accessToken", response.data.access)
+                settings.putString("refreshToken", response.data.refresh)
             }
         }
     }
 
     suspend fun refreshToken(token: String): Result<ApiData.Response<TokenRefreshResponse>> {
-        return safeApiCall {
+        return safeApiCall<TokenRefreshResponse> {
             httpClient.post("${BuildKonfig.API_URL}/token-refresh") {
                 setBody(TokenRefreshBody(token))
             }
+        }.also {
+            it
+                .onSuccess { response ->
+                    settings.putString("accessToken", response.data.access)
+                    settings.putString("refreshToken", response.data.refresh)
+                }
+                .onFailure {
+                    settings.remove("accessToken")
+                    settings.remove("refreshToken")
+                }
         }
     }
 
@@ -206,6 +228,7 @@ class PawsaverApi(
     ): Result<ApiData.Response<AdoptionListingsResponse>> {
         return safeApiCall {
             httpClient.get(ADOPTION_LISTINGS_ENDPOINT) {
+                addAuthToken()
                 parameter("page", page)
                 type?.let { parameter("type", it) }
                 breed?.let { parameter("breed", it) }
@@ -216,9 +239,6 @@ class PawsaverApi(
                 maxWeight?.let { parameter("max_weight", it) }
                 search?.let { parameter("search", it) }
                 isVaccinated?.let { parameter("is_vaccinated", it) }
-                settings.getStringOrNull("accessToken")?.let {
-                    header("Authorization", "Bearer $it")
-                }
             }
         }
     }
@@ -228,9 +248,7 @@ class PawsaverApi(
     ): Result<ApiData.Response<AdoptionListingResponse>> {
         return safeApiCall {
             httpClient.get("$ADOPTION_LISTING_ENDPOINT/$id") {
-                settings.getStringOrNull("accessToken")?.let {
-                    header("Authorization", "Bearer $it")
-                }
+                addAuthToken()
             }
         }
     }
@@ -249,7 +267,7 @@ class PawsaverApi(
     ): Result<ApiData.Response<Any>> {
         return safeApiCall {
             httpClient.post(ADD_ADOPTION_LISTING_ENDPOINT) {
-                header("Authorization", "Bearer ${settings.getString("accessToken", "")}")
+                addAuthToken()
                 setBody(
                     MultiPartFormDataContent(
                         formData {
@@ -277,7 +295,7 @@ class PawsaverApi(
     ): Result<ApiData.Response<BookmarkResponse>> {
         return safeApiCall {
             httpClient.post(ADOPTION_BOOKMARK_ENDPOINT) {
-                header("Authorization", "Bearer ${settings.getString("accessToken", "")}")
+                addAuthToken()
                 setBody(BookmarkBody(id))
             }
         }
@@ -288,7 +306,7 @@ class PawsaverApi(
     ): Result<ApiData.Response<BookmarkResponse>> {
         return safeApiCall {
             httpClient.post(UNMARK_BOOKMARK_ENDPOINT) {
-                header("Authorization", "Bearer ${settings.getString("accessToken", "")}")
+                addAuthToken()
                 setBody(BookmarkBody(id))
             }
         }
@@ -299,8 +317,8 @@ class PawsaverApi(
     ): Result<ApiData.Response<AdoptionListingsResponse>> {
         return safeApiCall {
             httpClient.get(BOOKMARKS_ENDPOINT) {
+                addAuthToken()
                 parameter("page", page)
-                header("Authorization", "Bearer ${settings.getString("accessToken", "")}")
             }
         }
     }
@@ -312,13 +330,11 @@ class PawsaverApi(
     ): Result<ApiData.Response<LostListingsResponse>> {
         return safeApiCall {
             httpClient.get(LOST_LISTINGS_ENDPOINT) {
+                addAuthToken()
                 parameter("page", page)
                 if (latitude != null && longitude != null) {
                     parameter("user_latitude", latitude)
                     parameter("user_longitude", longitude)
-                }
-                settings.getStringOrNull("accessToken")?.let {
-                    header("Authorization", "Bearer $it")
                 }
             }
         }
@@ -340,7 +356,7 @@ class PawsaverApi(
     ): Result<ApiData.Response<AdoptionListingsResponse>> {
         return safeApiCall {
             httpClient.post(ADD_LOST_LISTINGS_ENDPOINT) {
-                header("Authorization", "Bearer ${settings.getString("accessToken", "")}")
+                addAuthToken()
                 setBody(
                     MultiPartFormDataContent(
                         formData {
@@ -371,9 +387,7 @@ class PawsaverApi(
     ): Result<ApiData.Response<LostListingResponse>> {
         return safeApiCall {
             httpClient.get("$LOST_LISTING_ENDPOINT/$id") {
-                settings.getStringOrNull("accessToken")?.let {
-                    header("Authorization", "Bearer $it")
-                }
+                addAuthToken()
             }
         }
     }
@@ -381,7 +395,7 @@ class PawsaverApi(
     suspend fun profile(): Result<ApiData.Response<ProfileResponse>> {
         return safeApiCall {
             httpClient.get(PROFILE_ENDPOINT) {
-                header("Authorization", "Bearer ${settings.getString("accessToken", "")}")
+                addAuthToken()
             }
         }
     }
@@ -389,7 +403,7 @@ class PawsaverApi(
     suspend fun species(type: String): Result<ApiData.Response<SpeciesResponse>> {
         return safeApiCall {
             httpClient.get(SPECIES_ENDPOINT) {
-                parameter("type", type)
+                addAuthToken()
             }
         }
     }
@@ -397,7 +411,7 @@ class PawsaverApi(
     suspend fun myAds(): Result<ApiData.Response<AdoptionListingsResponse>> {
         return safeApiCall {
             httpClient.get(MY_ADS_ENDPOINT) {
-                header("Authorization", "Bearer ${settings.getString("accessToken", "")}")
+                addAuthToken()
             }
         }
     }

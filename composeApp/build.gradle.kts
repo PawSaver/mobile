@@ -1,6 +1,5 @@
 import com.android.build.gradle.internal.cxx.configure.gradleLocalProperties
 import com.codingfeline.buildkonfig.compiler.FieldSpec
-import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
@@ -12,15 +11,8 @@ plugins {
     alias(libs.plugins.buildkonfig)
 }
 
-kotlin.sourceSets.all {
-    languageSettings {
-        optIn("org.jetbrains.compose.resources.ExperimentalResourceApi")
-    }
-}
-
 kotlin {
     androidTarget {
-        @OptIn(ExperimentalKotlinGradlePluginApi::class)
         compilerOptions {
             jvmTarget.set(JvmTarget.JVM_11)
         }
@@ -41,8 +33,6 @@ kotlin {
         androidMain.dependencies {
             implementation(compose.preview)
             implementation(libs.androidx.activity.compose)
-//            implementation(libs.koin.android)
-//            implementation(libs.koin.androidx.compose)
             implementation(libs.ktor.client.android)
             implementation(libs.maps.compose)
             implementation(libs.play.services.location)
@@ -142,12 +132,6 @@ buildkonfig {
             FieldSpec.Type.STRING,
             "API_URL",
             gradleLocalProperties(rootDir, providers).getProperty("API_URL"),
-            public = true
         )
     }
 }
-
-compose.resources {
-    publicResClass = true
-}
-

@@ -81,7 +81,7 @@ import pawsaver.composeapp.generated.resources.weight_title
 @Composable
 fun HomeScreen(
     onNavigateToDetailsScreen: (id: Int) -> Unit,
-    errorHandler: (String) -> Unit,
+    errorHandler: (String, resetState: (() -> Unit)?) -> Unit,
     viewModel: HomeScreenViewModel = koinViewModel()
 ) {
     val homeScreenState by viewModel.homeScreenState.collectAsState()
@@ -122,7 +122,7 @@ fun HomeScreen(
                 breedsByType = breedsByType + (selectedType!!.name.lowercase() to fetchedBreeds)
             } catch (e: Exception) {
                 breedFetchError = e.message ?: "Failed to fetch breeds"
-                errorHandler(breedFetchError!!)
+                errorHandler(breedFetchError!!) {}
             } finally {
                 isFetchingBreeds = false
             }
@@ -363,7 +363,7 @@ fun HomeScreen(
             is HomeScreenViewModel.HomeScreenState.Error -> {
                 val errorMessage =
                     (homeScreenState as HomeScreenViewModel.HomeScreenState.Error).error.message
-                errorHandler.invoke(errorMessage)
+                errorHandler.invoke(errorMessage) { viewModel.resetState() }
             }
         }
     }
@@ -493,11 +493,12 @@ fun HomeScreen(
                             }
                             TextButton(
                                 onClick = {
-                                    selectedBreed = if (tempBreed.isNotBlank() && tempBreed !in allBreeds) {
-                                        getStringArrayBlocking(Res.array.types)[7]
-                                    } else {
-                                        tempBreed
-                                    }
+                                    selectedBreed =
+                                        if (tempBreed.isNotBlank() && tempBreed !in allBreeds) {
+                                            getStringArrayBlocking(Res.array.types)[7]
+                                        } else {
+                                            tempBreed
+                                        }
                                     showBreedDialog = false
                                 }
                             ) {

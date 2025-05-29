@@ -11,11 +11,10 @@ import com.pawsaver.app.core.di.appModule
 import com.pawsaver.app.core.ui.AppTheme
 import com.pawsaver.app.feature.login.ui.LoginRouting
 import com.pawsaver.app.feature.login.ui.loginRouting
-import com.pawsaver.app.feature.main.mainRouting
+import com.pawsaver.app.feature.main.ui.mainRouting
 import io.github.vinceglb.filekit.coil.addPlatformFileSupport
 import org.jetbrains.compose.ui.tooling.preview.Preview
 import org.koin.compose.KoinApplication
-import org.koin.compose.KoinContext
 
 @Composable
 @Preview

@@ -1,16 +1,10 @@
-package com.pawsaver.app.feature.main
+package com.pawsaver.app.feature.main.ui
 
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.composable
 import androidx.navigation.toRoute
 import com.pawsaver.app.feature.login.ui.LoginRouting
-import com.pawsaver.app.feature.main.ui.AddAdoptionListingScreen
-import com.pawsaver.app.feature.main.ui.AddLostListingScreen
-import com.pawsaver.app.feature.main.ui.AdoptionDetailsScreen
-import com.pawsaver.app.feature.main.ui.LocationPickerScreen
-import com.pawsaver.app.feature.main.ui.LostDetailsScreen
-import com.pawsaver.app.feature.main.ui.MyAdsScreen
 import kotlinx.serialization.Serializable
 
 sealed interface MainRouting {
@@ -62,12 +56,11 @@ fun NavGraphBuilder.mainRouting(navController: NavHostController) {
                 navController.navigate(MainRouting.MyAdsScreen)
             },
             onNavigateToBookmarks = {
+                navController.navigate(MainRouting.BookmarksScreen)
             },
             onNavigateToSignInScreen = {
                 navController.navigate(LoginRouting.SignIn) {
-                    popUpTo(navController.graph.startDestinationId) {
-                        inclusive = true
-                    }
+                    popUpTo<MainRouting.Main> { inclusive = true }
                 }
             },
         )
@@ -97,11 +90,11 @@ fun NavGraphBuilder.mainRouting(navController: NavHostController) {
 
     composable<MainRouting.AddLostListingScreen> { backStackEntry ->
         val (latitude, longitude) = (
-            backStackEntry.savedStateHandle.get<Double>("latitude") to
-                backStackEntry.savedStateHandle.get<Double>(
-                    "longitude",
+                backStackEntry.savedStateHandle.get<Double>("latitude") to
+                        backStackEntry.savedStateHandle.get<Double>(
+                            "longitude",
+                        )
                 )
-        )
         AddLostListingScreen(
             latitude,
             longitude,
@@ -127,6 +120,15 @@ fun NavGraphBuilder.mainRouting(navController: NavHostController) {
 
     composable<MainRouting.MyAdsScreen> {
         MyAdsScreen(
+            onNavigateToAdoptionDetailsScreen = { id ->
+                navController.navigate(MainRouting.AdoptionDetailsScreen(id))
+            },
+            onNavigateBack = { navController.navigateUp() },
+        )
+    }
+
+    composable<MainRouting.BookmarksScreen> {
+        BookmarksScreen(
             onNavigateToAdoptionDetailsScreen = { id ->
                 navController.navigate(MainRouting.AdoptionDetailsScreen(id))
             },

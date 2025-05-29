@@ -24,7 +24,7 @@ import pawsaver.composeapp.generated.resources.no_lost_pets
 @Composable
 fun LostScreen(
     onNavigateToLostDetailsScreen: (id: Int) -> Unit,
-    errorHandler: (String) -> Unit,
+    errorHandler: (String, resetState: (() -> Unit)?) -> Unit,
     viewModel: LostScreenViewModel = koinViewModel()
 ) {
 
@@ -67,7 +67,9 @@ fun LostScreen(
             is LostScreenViewModel.LostScreenState.Error -> {
                 val errorMessage =
                     (lostScreenState as LostScreenViewModel.LostScreenState.Error).error.message
-                errorHandler.invoke(errorMessage)
+                errorHandler.invoke(errorMessage) {
+                    viewModel.resetState()
+                }
             }
 
             else -> Unit

@@ -194,7 +194,10 @@ fun SignInScreen(
             DefaultSpacer()
 
             OutlinedButton(
-                onClick = onNavigateToHomeScreen,
+                onClick = {
+                    viewModel.continuedAsGuest()
+                    onNavigateToHomeScreen.invoke()
+                },
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp)
             ) {
                 Text(stringResource(Res.string.guest))
@@ -227,12 +230,7 @@ fun SignInScreen(
                 }
             }
 
-            is SignInScreenViewModel.SignInScreenState.Success -> {
-                viewModel.resetState()
-                onNavigateToHomeScreen()
-            }
-
-            is SignInScreenViewModel.SignInScreenState.SuccessToken -> {
+            else -> {
                 viewModel.resetState()
                 onNavigateToHomeScreen()
             }

@@ -2,26 +2,14 @@ package com.pawsaver.app.feature.main.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ExitToApp
 import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.filled.Bookmark
 import androidx.compose.material.icons.filled.ChevronRight
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
+import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -30,6 +18,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.pawsaver.app.core.utils.Loading
 import com.pawsaver.app.core.utils.getInitials
@@ -40,37 +29,61 @@ fun ProfileScreen(
     onNavigateToMyAds: () -> Unit,
     onNavigateToBookmarks: () -> Unit,
     onNavigateToSignIn: () -> Unit,
-    errorHandler: (String) -> Unit,
+    errorHandler: (String, resetState: (() -> Unit)?) -> Unit,
     viewModel: ProfileScreenViewModel = koinViewModel(),
 ) {
     val profileScreenState by viewModel.profileScreenState.collectAsState()
 
     when (profileScreenState) {
         ProfileScreenViewModel.ProfileScreenState.Idle -> Unit
+        ProfileScreenViewModel.ProfileScreenState.Guest -> {
+            Column(
+                modifier = Modifier
+                    .padding(horizontal = 16.dp)
+                    .fillMaxSize(),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center
+            ) {
+                Text(
+                    text = "Welcome! Please sign in or create an account to access your profile and save your favorite pets.",
+                    style = MaterialTheme.typography.bodyLarge,
+                    textAlign = TextAlign.Center
+                )
+                Spacer(modifier = Modifier.height(24.dp))
+                Button(
+                    onClick = {
+                        viewModel.signOut()
+                        onNavigateToSignIn.invoke()
+                    },
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text("Create Account or Sign In")
+                }
+            }
+        }
+
         ProfileScreenViewModel.ProfileScreenState.Loading -> Loading()
         is ProfileScreenViewModel.ProfileScreenState.Success -> {
-            val user = (profileScreenState as ProfileScreenViewModel.ProfileScreenState.Success).response
+            val user =
+                (profileScreenState as ProfileScreenViewModel.ProfileScreenState.Success).response
             Column(
-                modifier =
-                    Modifier
-                        .padding(horizontal = 16.dp)
-                        .fillMaxSize(),
+                modifier = Modifier
+                    .padding(horizontal = 16.dp)
+                    .fillMaxSize(),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 Column {
                     Row(
-                        modifier =
-                            Modifier
-                                .fillMaxWidth()
-                                .padding(16.dp),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(16.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Box(
-                            modifier =
-                                Modifier
-                                    .size(80.dp)
-                                    .clip(CircleShape)
-                                    .background(Color.Gray),
+                            modifier = Modifier
+                                .size(80.dp)
+                                .clip(CircleShape)
+                                .background(Color.Gray),
                         ) {
                             Text(
                                 text = user.fullName.getInitials(),
@@ -122,7 +135,9 @@ fun ProfileScreen(
         is ProfileScreenViewModel.ProfileScreenState.Error -> {
             val errorMessage =
                 (profileScreenState as ProfileScreenViewModel.ProfileScreenState.Error).error.message
-            errorHandler.invoke(errorMessage)
+            errorHandler.invoke(errorMessage) {
+                viewModel.resetState()
+            }
         }
     }
 }
@@ -134,11 +149,10 @@ fun ProfileOption(
     onClick: () -> Unit,
 ) {
     Row(
-        modifier =
-            Modifier
-                .fillMaxWidth()
-                .clickable(onClick = onClick)
-                .padding(vertical = 12.dp, horizontal = 16.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick)
+            .padding(vertical = 12.dp, horizontal = 16.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(imageVector = icon, contentDescription = null, tint = Color.Gray)

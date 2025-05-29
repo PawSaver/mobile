@@ -24,6 +24,7 @@ class ProfileScreenViewModel(
 
     sealed class ProfileScreenState {
         data object Idle : ProfileScreenState()
+        data object Guest : ProfileScreenState()
         data object Loading : ProfileScreenState()
         data class Error(val error: ApiData.Error) : ProfileScreenState()
         data class Success(val response: ProfileResponse) : ProfileScreenState()
@@ -34,6 +35,10 @@ class ProfileScreenViewModel(
     }
 
     private fun getProfile() {
+        if (settings.getStringOrNull("accessToken") == null) {
+            _profileScreenState.update { ProfileScreenState.Guest }
+            return
+        }
         viewModelScope.launch {
             _profileScreenState.update { ProfileScreenState.Loading }
             pawsaverApi.profile()

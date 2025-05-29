@@ -29,39 +29,47 @@ class SignInScreenViewModel(
         data class Error(val error: ApiData.Error) : SignInScreenState()
         data class Success(val user: SignInResponse) : SignInScreenState()
         data class SuccessToken(val user: TokenRefreshResponse) : SignInScreenState()
+        data object SuccessGuest : SignInScreenState()
     }
 
     init {
-        val refreshToken = settings.getStringOrNull("refreshToken")
-        if (refreshToken != null) {
-            viewModelScope.launch {
-                _signInState.update { SignInScreenState.Loading }
-                pawsaverApi.refreshToken(refreshToken)
-                    .onSuccess { response ->
-                        Logger.d("Sign-in successful: ${response.data}")
-                        settings.putString("accessToken", response.data.access)
-                        settings.putString("refreshToken", response.data.refresh)
-                        _signInState.update { SignInScreenState.SuccessToken(response.data) }
-                    }
-                    .onFailure { e ->
-                        val error = when (e) {
-                            is CustomApiException -> e.error
-                            else -> ApiData.Error(
-                                _apiErrors = listOf(
-                                    ApiData.Error.ApiError(
-                                        identifier = "unknown",
-                                        message = e.message ?: ""
-                                    )
+        tryAutoSignIn()
+        checkIfContinuedAsGuest()
+    }
+
+    private fun checkIfContinuedAsGuest() {
+        if(settings.getBooleanOrNull("continuedAsGuest") == true) {
+            _signInState.update { SignInScreenState.SuccessGuest }
+        }
+    }
+
+    private fun tryAutoSignIn() {
+        if (settings.getBooleanOrNull("autoSignIn") == false) return
+        val refreshToken = settings.getStringOrNull("refreshToken") ?: return
+        viewModelScope.launch {
+            _signInState.update { SignInScreenState.Loading }
+            pawsaverApi.refreshToken(refreshToken)
+                .onSuccess { response ->
+                    Logger.d("Sign-in successful: ${response.data}")
+                    _signInState.update { SignInScreenState.SuccessToken(response.data) }
+                }
+                .onFailure { e ->
+                    val error = when (e) {
+                        is CustomApiException -> e.error
+                        else -> ApiData.Error(
+                            _apiErrors = listOf(
+                                ApiData.Error.ApiError(
+                                    identifier = "unknown",
+                                    message = e.message ?: ""
                                 )
                             )
-                        }
-                        Logger.e("Sign-in failed: $error", e)
-                        _signInState.update { SignInScreenState.Error(error) }
-                        settings.remove("accessToken")
-                        settings.remove("refreshToken")
+                        )
                     }
-            }
+                    Logger.e("Sign-in failed: $error", e)
+                    _signInState.update { SignInScreenState.Error(error) }
+                }
         }
+
     }
 
     fun signIn(email: String, password: String, rememberMe: Boolean) {
@@ -70,8 +78,7 @@ class SignInScreenViewModel(
             pawsaverApi.login(email, password)
                 .onSuccess { response ->
                     Logger.d("Sign-in successful: ${response.data}")
-                    settings.putString("refreshToken", response.data.refresh)
-                    settings.putString("accessToken", response.data.access)
+                    settings.putBoolean("autoSignIn", rememberMe)
                     _signInState.update { SignInScreenState.Success(response.data) }
                 }
                 .onFailure { e ->
@@ -90,6 +97,11 @@ class SignInScreenViewModel(
                     _signInState.update { SignInScreenState.Error(error) }
                 }
         }
+    }
+
+
+    fun continuedAsGuest() {
+        settings.putBoolean("continuedAsGuest", true)
     }
 
     fun resetState() {
