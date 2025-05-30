@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.windowsizeclass.WindowSizeClass
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableState
 import androidx.compose.ui.Modifier
@@ -108,3 +109,6 @@ fun String.getInitials(): String =
         .take(2)
         .map { it.first().uppercaseChar() }
         .joinToString("")
+
+@Composable
+expect fun calculateWindowSizeClass(): WindowSizeClass

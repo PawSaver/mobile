@@ -12,6 +12,9 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Clear
@@ -31,6 +34,7 @@ import androidx.compose.material3.RadioButton
 import androidx.compose.material3.RangeSlider
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -44,6 +48,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import com.pawsaver.app.core.utils.Loading
+import com.pawsaver.app.core.utils.calculateWindowSizeClass
 import com.pawsaver.app.core.utils.getStringArrayBlocking
 import com.pawsaver.app.core.utils.koinViewModel
 import com.pawsaver.app.feature.main.data.AnimalType
@@ -109,6 +114,8 @@ fun HomeScreen(
     // State for breed fetching
     var isFetchingBreeds by remember { mutableStateOf(false) }
     var breedFetchError by remember { mutableStateOf<String?>(null) }
+
+    val windowSizeClass = calculateWindowSizeClass()
 
     // Fetch breeds when selectedType changes
     LaunchedEffect(selectedType) {
@@ -323,14 +330,26 @@ fun HomeScreen(
                 val listingItems =
                     (homeScreenState as HomeScreenViewModel.HomeScreenState.Success).response.results
                 if (listingItems.isNotEmpty()) {
-                    LazyColumn(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 16.dp)
-                    ) {
-                        items(listingItems) {
-                            AdoptionPetCard(it) {
-                                onNavigateToDetailsScreen(it.id)
+                    if (windowSizeClass.widthSizeClass == WindowWidthSizeClass.Compact) {
+                        LazyColumn(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 16.dp)
+                        ) {
+                            items(listingItems) {
+                                AdoptionPetCard(it) {
+                                    onNavigateToDetailsScreen(it.id)
+                                }
+                            }
+                        }
+                    } else {
+                        LazyVerticalGrid(
+                            columns = GridCells.Fixed(count = if (windowSizeClass.widthSizeClass == WindowWidthSizeClass.Medium) 2 else 3),
+                        ) {
+                            items(listingItems) {
+                                AdoptionPetCard(it) {
+                                    onNavigateToDetailsScreen(it.id)
+                                }
                             }
                         }
                     }

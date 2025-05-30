@@ -1,6 +1,8 @@
 package com.pawsaver.app.feature.main.ui
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
@@ -11,6 +13,7 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
+import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -20,6 +23,7 @@ import androidx.compose.ui.Modifier
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import com.pawsaver.app.core.utils.calculateWindowSizeClass
 import com.pawsaver.app.core.utils.koinViewModel
 import kotlinx.coroutines.launch
 
@@ -41,10 +45,13 @@ fun MainScreen(
     val snackbarHostState = remember { SnackbarHostState() }
     val isUserSignedIn by viewModel.isUserSignedIn.collectAsState()
 
+    val windowSizeClass = calculateWindowSizeClass()
+    val useNavRail = windowSizeClass.widthSizeClass >= WindowWidthSizeClass.Medium
+
     Scaffold(
-        bottomBar = { MainBottomNavigationBar(bottomNavController) },
+        bottomBar = { if (!useNavRail) MainBottomNavigationBar(bottomNavController) },
         floatingActionButton = {
-            if (isUserSignedIn)
+            if (isUserSignedIn && !useNavRail)
                 currentDestination?.let { destination ->
                     when {
                         destination.hasRoute(BottomNavRouting.Home::class) -> {
@@ -69,19 +76,50 @@ fun MainScreen(
             SnackbarHost(hostState = snackbarHostState)
         },
     ) { paddingValues ->
-        Box(modifier = Modifier.padding(paddingValues)) {
-            BottomNavHost(
-                bottomNavController,
-                onNavigateToAdoptionDetailsScreen,
-                onNavigateToLostDetailsScreen,
-                onNavigateToMyAds,
-                onNavigateToBookmarks,
-                onNavigateToSignInScreen,
-            ) { message, handler ->
-                scope.launch {
-                    val result = snackbarHostState.showSnackbar(message)
-                    if (result == SnackbarResult.Dismissed) {
-                        handler?.invoke()
+        if (useNavRail) {
+            Row(
+                modifier = Modifier.padding(paddingValues),
+                horizontalArrangement = Arrangement.Center
+            ) {
+                MainNavigationRail(
+                    bottomNavController,
+                    onNavigateToAddAdoptionListingScreen,
+                    onNavigateToAddLostListingScreen
+                )
+                Box {
+                    BottomNavHost(
+                        bottomNavController,
+                        onNavigateToAdoptionDetailsScreen,
+                        onNavigateToLostDetailsScreen,
+                        onNavigateToMyAds,
+                        onNavigateToBookmarks,
+                        onNavigateToSignInScreen
+                    ) { message, handler ->
+                        scope.launch {
+                            val result = snackbarHostState.showSnackbar(message)
+                            if (result == SnackbarResult.Dismissed) {
+                                handler?.invoke()
+                            }
+                        }
+                    }
+                }
+            }
+
+        } else {
+            Box(modifier = Modifier.padding(paddingValues)) {
+                BottomNavHost(
+                    bottomNavController,
+                    onNavigateToAdoptionDetailsScreen,
+                    onNavigateToLostDetailsScreen,
+                    onNavigateToMyAds,
+                    onNavigateToBookmarks,
+                    onNavigateToSignInScreen
+                ) { message, handler ->
+                    scope.launch {
+                        val result = snackbarHostState.showSnackbar(message)
+                        if (result == SnackbarResult.Dismissed) {
+                            handler?.invoke()
+                        }
                     }
                 }
             }

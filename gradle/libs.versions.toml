@@ -6,9 +6,11 @@ android-targetSdk = "35"
 androidx-activityCompose = "1.10.1"
 androidx-lifecycleViewModel = "2.8.7"
 androidx-navigationCompose = "2.8.0-alpha11"
+material-windowSizeClass = "1.8.1"
+material-adaptive = "1.1.1"
 buildkonfig = "0.15.2"
 coil = "3.1.0"
-compass = "2.0.1"
+compass = "2.3.0"
 compose-plugin = "1.7.3"
 datetime = "0.6.2"
 filekit = "0.10.0-beta03"
@@ -26,6 +28,8 @@ serialization = "1.8.1"
 androidx-activity-compose = { module = "androidx.activity:activity-compose", version.ref = "androidx-activityCompose" }
 androidx-lifecycle-viewmodel = { module = "androidx.lifecycle:lifecycle-viewmodel", version.ref = "androidx-lifecycleViewModel" }
 androidx-navigation-compose = { module = "org.jetbrains.androidx.navigation:navigation-compose", version.ref = "androidx-navigationCompose" }
+material-adaptive = { module = "org.jetbrains.compose.material3.adaptive:adaptive", version.ref = "material-adaptive" }
+material-windowSizeClass = { module = "org.jetbrains.compose.material3:material3-window-size-class", version.ref = "material-windowSizeClass" }
 coil-compose = { module = "io.coil-kt.coil3:coil-compose", version.ref = "coil" }
 coil-network-ktor3 = { module = "io.coil-kt.coil3:coil-network-ktor3", version.ref = "coil" }
 compass-geolocation = { module = "dev.jordond.compass:geolocation", version.ref = "compass" }
