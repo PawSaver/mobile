@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.grid.GridCells
@@ -21,6 +22,7 @@ import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenuBox
@@ -48,6 +50,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import com.pawsaver.app.core.utils.Loading
+import com.pawsaver.app.core.utils.LoadingV2
 import com.pawsaver.app.core.utils.calculateWindowSizeClass
 import com.pawsaver.app.core.utils.getStringArrayBlocking
 import com.pawsaver.app.core.utils.koinViewModel
@@ -325,7 +328,8 @@ fun HomeScreen(
 
         when (homeScreenState) {
             HomeScreenViewModel.HomeScreenState.Idle -> Unit
-            HomeScreenViewModel.HomeScreenState.Loading -> Loading()
+            HomeScreenViewModel.HomeScreenState.Loading -> LoadingV2()
+
             is HomeScreenViewModel.HomeScreenState.Success -> {
                 val listingItems =
                     (homeScreenState as HomeScreenViewModel.HomeScreenState.Success).response.results
