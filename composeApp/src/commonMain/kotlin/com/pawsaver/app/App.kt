@@ -1,14 +1,12 @@
 package com.pawsaver.app
 
-import androidx.compose.animation.AnimatedContentTransitionScope
-import androidx.compose.animation.core.tween
 import androidx.compose.runtime.Composable
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.rememberNavController
 import coil3.ImageLoader
 import coil3.compose.setSingletonImageLoaderFactory
 import com.pawsaver.app.core.di.appModule
-import com.pawsaver.app.core.ui.AppTheme
+import com.pawsaver.app.core.ui.PawSaverTheme
 import com.pawsaver.app.feature.login.ui.LoginRouting
 import com.pawsaver.app.feature.login.ui.loginRouting
 import com.pawsaver.app.feature.main.ui.mainRouting
@@ -27,7 +25,7 @@ fun App() {
             .build()
     }
 
-    AppTheme {
+    PawSaverTheme {
         KoinApplication(application = {
             modules(appModule)
         }) {

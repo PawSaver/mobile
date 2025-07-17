@@ -24,20 +24,12 @@ class AddLostListingScreenViewModel(
         MutableStateFlow(AddLostListingScreenState.Idle)
     val addLostListingScreenState = _addLostListingScreenState.asStateFlow()
 
-    private val _breeds: MutableStateFlow<List<String>> = MutableStateFlow(emptyList())
-    val breeds = _breeds.asStateFlow()
-
-    private val _isFetchingBreeds: MutableStateFlow<Boolean> = MutableStateFlow(false)
-    val isFetchingBreeds = _isFetchingBreeds.asStateFlow()
-
-    private val _breedFetchError: MutableStateFlow<String?> = MutableStateFlow(null)
-    val breedFetchError = _breedFetchError.asStateFlow()
-
     sealed class AddLostListingScreenState {
         data object Idle : AddLostListingScreenState()
         data object Loading : AddLostListingScreenState()
         data class Error(val error: ApiData.Error) : AddLostListingScreenState()
         data class Success(val response: Any) : AddLostListingScreenState()
+        data class SuccessBreeds(val breeds: List<String>) : AddLostListingScreenState()
     }
 
     fun addLostListing(
@@ -92,19 +84,34 @@ class AddLostListingScreenViewModel(
 
     fun getSpecies(type: AnimalType) {
         viewModelScope.launch {
-            _isFetchingBreeds.update { true }
-            _breedFetchError.update { null }
-            try {
-                val response = pawsaverApi.species(type.getSerialName())
-                val fetchedBreeds = response.getOrThrow().data
-                _breeds.update { fetchedBreeds }
-            } catch (e: Exception) {
-                val errorMessage = e.message ?: "Failed to fetch breeds"
-                _breedFetchError.update { errorMessage }
-                Logger.e("Species fetch failed: $errorMessage", e)
-            } finally {
-                _isFetchingBreeds.update { false }
-            }
+            _addLostListingScreenState.update { AddLostListingScreenState.Loading }
+            pawsaverApi.species(type.getSerialName())
+                .onSuccess { response ->
+                    _addLostListingScreenState.update {
+                        AddLostListingScreenState.SuccessBreeds(
+                            response.data
+                        )
+                    }
+                }
+                .onFailure { e ->
+                    val error = when (e) {
+                        is CustomApiException -> e.error
+                        else -> ApiData.Error(
+                            _apiErrors = listOf(
+                                ApiData.Error.ApiError(
+                                    identifier = "unknown",
+                                    message = e.message ?: ""
+                                )
+                            )
+                        )
+                    }
+                    Logger.e("Species fetch failed: $error", e)
+                    _addLostListingScreenState.update {
+                        AddLostListingScreenState.Error(
+                            error
+                        )
+                    }
+                }
         }
     }
 
@@ -113,8 +120,5 @@ class AddLostListingScreenViewModel(
         _addLostListingScreenState.update {
             AddLostListingScreenState.Idle
         }
-        _breeds.update { emptyList() }
-        _isFetchingBreeds.update { false }
-        _breedFetchError.update { null }
     }
 }

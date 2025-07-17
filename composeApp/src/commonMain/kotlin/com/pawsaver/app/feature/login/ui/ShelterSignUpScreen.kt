@@ -1,6 +1,7 @@
 package com.pawsaver.app.feature.login.ui
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -17,21 +18,16 @@ import androidx.compose.material.icons.filled.Pin
 import androidx.compose.material.icons.filled.Store
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -43,26 +39,28 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
-import com.pawsaver.app.core.utils.DefaultSpacer
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.pawsaver.app.core.ui.components.ThemedButton
+import com.pawsaver.app.core.ui.components.ThemedInputField
 import com.pawsaver.app.core.utils.Loading
 import com.pawsaver.app.core.utils.checkFieldErrors
-import com.pawsaver.app.core.utils.getStringBlocking
-import com.pawsaver.app.core.utils.inputFieldPaddings
-import com.pawsaver.app.core.utils.koinViewModel
-import com.pawsaver.app.core.utils.toErrorText
+import com.pawsaver.app.resources.Res
+import com.pawsaver.app.resources.back_arrow
+import com.pawsaver.app.resources.email
+import com.pawsaver.app.resources.password
+import com.pawsaver.app.resources.password_mismatch
+import com.pawsaver.app.resources.password_visibility
+import com.pawsaver.app.resources.phone
+import com.pawsaver.app.resources.shelter_name
+import com.pawsaver.app.resources.shelter_number
+import com.pawsaver.app.resources.shelter_signup_subtitle
+import com.pawsaver.app.resources.shelter_signup_title
+import com.pawsaver.app.resources.sign_up
+import com.pawsaver.app.resources.verify_password
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
-import pawsaver.composeapp.generated.resources.Res
-import pawsaver.composeapp.generated.resources.email
-import pawsaver.composeapp.generated.resources.password
-import pawsaver.composeapp.generated.resources.password_mismatch
-import pawsaver.composeapp.generated.resources.password_visibility
-import pawsaver.composeapp.generated.resources.phone
-import pawsaver.composeapp.generated.resources.shelter_name
-import pawsaver.composeapp.generated.resources.shelter_number
-import pawsaver.composeapp.generated.resources.shelter_signup_subtitle
-import pawsaver.composeapp.generated.resources.sign_up
-import pawsaver.composeapp.generated.resources.verify_password
+import org.koin.compose.viewmodel.koinViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -71,8 +69,8 @@ fun ShelterSignUpScreen(
     onNavigateVerifyEmail: (email: String) -> Unit,
     viewModel: ShelterSignUpScreenViewModel = koinViewModel()
 ) {
-    val signUpState by viewModel.shelterSignUpState.collectAsState()
-    val scope = rememberCoroutineScope()
+    val signUpState by viewModel.shelterSignUpState.collectAsStateWithLifecycle()
+    val coroutineScope = rememberCoroutineScope()
     val snackbarHostState = remember { SnackbarHostState() }
     val name = remember { mutableStateOf("") }
     val nameError = remember { mutableStateOf("") }
@@ -94,7 +92,7 @@ fun ShelterSignUpScreen(
             CenterAlignedTopAppBar(
                 title = {
                     Text(
-                        text = "Sign Up", // stringResource(Res.string.shelter_signup_title)
+                        text = stringResource(Res.string.shelter_signup_title),
                         modifier = Modifier.fillMaxWidth()
                     )
                 },
@@ -104,7 +102,7 @@ fun ShelterSignUpScreen(
                     ) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "Localized description"
+                            contentDescription = stringResource(Res.string.back_arrow)
                         )
                     }
                 }
@@ -118,63 +116,61 @@ fun ShelterSignUpScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
-                .padding(innerPadding),
-            horizontalAlignment = Alignment.CenterHorizontally
+                .padding(innerPadding)
+                .padding(horizontal = 16.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            DefaultSpacer()
-
             Text(stringResource(Res.string.shelter_signup_subtitle))
 
-            OutlinedTextField(
+            ThemedInputField(
                 value = name.value,
                 onValueChange = { name.value = it },
-                modifier = Modifier.fillMaxWidth().inputFieldPaddings(),
-                label = { Text(stringResource(Res.string.shelter_name)) },
-                leadingIcon = { Icon(Icons.Default.Store, contentDescription = "Shelter name") },
-                singleLine = true,
+                label = stringResource(Res.string.shelter_name),
+                leadingIcon = {
+                    Icon(
+                        Icons.Default.Store,
+                        contentDescription = stringResource(Res.string.shelter_name)
+                    )
+                },
                 isError = nameError.value.isNotBlank(),
-                supportingText = { nameError.value.toErrorText() },
+                supportingText = nameError.value,
             )
 
-            OutlinedTextField(
+            ThemedInputField(
                 value = email.value,
                 onValueChange = { email.value = it },
-                modifier = Modifier.fillMaxWidth().inputFieldPaddings(),
-                label = { Text(stringResource(Res.string.email)) },
+                label = stringResource(Res.string.email),
                 leadingIcon = {
                     Icon(
                         Icons.Default.Email,
                         contentDescription = stringResource(Res.string.email)
                     )
                 },
-                singleLine = true,
                 isError = emailError.value.isNotBlank(),
-                supportingText = { emailError.value.toErrorText() },
+                supportingText = emailError.value,
             )
 
-            OutlinedTextField(
+            ThemedInputField(
                 value = registrationNumber.value,
                 onValueChange = { registrationNumber.value = it },
-                modifier = Modifier.fillMaxWidth().inputFieldPaddings(),
-                label = { Text(stringResource(Res.string.shelter_number)) },
+                label = stringResource(Res.string.shelter_number),
                 leadingIcon = {
                     Icon(
                         Icons.Default.Pin,
                         contentDescription = stringResource(Res.string.shelter_number)
                     )
                 },
-                singleLine = true,
                 isError = registrationNumberError.value.isNotBlank(),
-                supportingText = { registrationNumberError.value.toErrorText() },
+                supportingText = registrationNumberError.value,
             )
 
-            OutlinedTextField(
+            ThemedInputField(
                 value = "+${phone.value}",
                 onValueChange = { newInput ->
                     phone.value = newInput.filter { it.isDigit() }
                 },
-                modifier = Modifier.fillMaxWidth().inputFieldPaddings(),
-                label = { Text(stringResource(Res.string.phone)) },
+                label = stringResource(Res.string.phone),
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
                 leadingIcon = {
                     Icon(
@@ -182,28 +178,27 @@ fun ShelterSignUpScreen(
                         contentDescription = stringResource(Res.string.phone)
                     )
                 },
-                singleLine = true,
                 isError = phoneError.value.isNotBlank(),
-                supportingText = { phoneError.value.toErrorText() },
+                supportingText = phoneError.value,
             )
 
-            OutlinedTextField(
+            ThemedInputField(
                 value = password.value,
                 onValueChange = {
                     password.value = it
-                    if (verifyPasswordError.value == getStringBlocking(Res.string.password_mismatch)) {
-                        verifyPasswordError.value = ""
+                    coroutineScope.launch {
+                        if (verifyPasswordError.value == getString(Res.string.password_mismatch)) {
+                            verifyPasswordError.value = ""
+                        }
                     }
                 },
-                modifier = Modifier.fillMaxWidth().inputFieldPaddings(),
-                label = { Text(stringResource(Res.string.password)) },
+                label = stringResource(Res.string.password),
                 leadingIcon = {
                     Icon(
                         Icons.Default.Lock,
                         contentDescription = stringResource(Res.string.password)
                     )
                 },
-                singleLine = true,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
                 visualTransformation = if (showPassword) {
                     VisualTransformation.None
@@ -219,28 +214,28 @@ fun ShelterSignUpScreen(
                     )
                 },
                 isError = passwordError.value.isNotBlank(),
-                supportingText = { passwordError.value.toErrorText() },
+                supportingText = passwordError.value,
             )
 
-            OutlinedTextField(
+            ThemedInputField(
                 value = verifyPassword.value,
                 onValueChange = {
                     verifyPassword.value = it
-                    verifyPasswordError.value = if (password.value != it) {
-                        getStringBlocking(Res.string.password_mismatch)
-                    } else {
-                        ""
+                    coroutineScope.launch {
+                        verifyPasswordError.value = if (password.value != it) {
+                            getString(Res.string.password_mismatch)
+                        } else {
+                            ""
+                        }
                     }
                 },
-                modifier = Modifier.fillMaxWidth().inputFieldPaddings(),
-                label = { Text(stringResource(Res.string.verify_password)) },
+                label = stringResource(Res.string.verify_password),
                 leadingIcon = {
                     Icon(
                         Icons.Default.Lock,
                         contentDescription = stringResource(Res.string.password)
                     )
                 },
-                singleLine = true,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
                 visualTransformation = if (showVerifyPassword) {
                     VisualTransformation.None
@@ -256,44 +251,38 @@ fun ShelterSignUpScreen(
                     )
                 },
                 isError = verifyPasswordError.value.isNotBlank(),
-                supportingText = { verifyPasswordError.value.toErrorText() },
+                supportingText = verifyPasswordError.value,
             )
 
-            Button(
+            ThemedButton(
+                text = stringResource(Res.string.sign_up),
                 onClick = {
-                    if (verifyPasswordError.value.isBlank()) {
-                        viewModel.shelterSignUp(
-                            email.value,
-                            name.value,
-                            registrationNumber.value,
-                            phone.value,
-                            password.value
-                        )
-                    }
+                    viewModel.shelterSignUp(
+                        email.value,
+                        name.value,
+                        registrationNumber.value,
+                        phone.value,
+                        password.value
+                    )
                 },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(16.dp)
-            ) {
-                Text(stringResource(Res.string.sign_up))
-            }
+                enabled = email.value.isNotBlank() && name.value.isNotBlank()
+                        && registrationNumberError.value.isNotBlank() && phone.value.isNotBlank()
+                        && password.value.isNotBlank() && verifyPasswordError.value.isBlank()
+            )
         }
 
-        when (signUpState) {
+        when (val state = signUpState) {
             ShelterSignUpScreenViewModel.ShelterSignUpScreenState.Idle -> Unit
             ShelterSignUpScreenViewModel.ShelterSignUpScreenState.Loading -> Loading()
 
             is ShelterSignUpScreenViewModel.ShelterSignUpScreenState.Error -> {
-                val error =
-                    (signUpState as ShelterSignUpScreenViewModel.ShelterSignUpScreenState.Error).error
-
                 nameError.value = ""
                 emailError.value = ""
                 registrationNumberError.value = ""
                 phoneError.value = ""
                 passwordError.value = ""
 
-                error.checkFieldErrors(
+                state.error.checkFieldErrors(
                     mapOf(
                         "name" to nameError,
                         "email" to emailError,
@@ -302,7 +291,7 @@ fun ShelterSignUpScreen(
                         "password" to passwordError
                     )
                 ) { message ->
-                    scope.launch {
+                    coroutineScope.launch {
                         val result = snackbarHostState.showSnackbar(message)
                         if (result == SnackbarResult.Dismissed) {
                             viewModel.resetState()
@@ -312,10 +301,8 @@ fun ShelterSignUpScreen(
             }
 
             is ShelterSignUpScreenViewModel.ShelterSignUpScreenState.Success -> {
-                val message =
-                    (signUpState as ShelterSignUpScreenViewModel.ShelterSignUpScreenState.Success).user.message
-                scope.launch {
-                    val result = snackbarHostState.showSnackbar(message)
+                coroutineScope.launch {
+                    val result = snackbarHostState.showSnackbar(state.user.message)
                     if (result == SnackbarResult.Dismissed) {
                         viewModel.resetState()
                     }

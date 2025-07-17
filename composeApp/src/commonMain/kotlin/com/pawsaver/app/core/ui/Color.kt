@@ -38,7 +38,7 @@ val surfaceContainerLight = Color(0xFFE9EFF0)
 val surfaceContainerHighLight = Color(0xFFE3E9EA)
 val surfaceContainerHighestLight = Color(0xFFDEE3E5)
 
-val primaryDark = Color(0xFF82D3E0)
+val primaryDark = Color(0xFF3A7D85)
 val onPrimaryDark = Color(0xFF00363D)
 val primaryContainerDark = Color(0xFF004F58)
 val onPrimaryContainerDark = Color(0xFF9EEFFD)

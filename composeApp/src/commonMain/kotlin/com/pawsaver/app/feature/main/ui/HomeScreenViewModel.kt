@@ -85,7 +85,7 @@ class HomeScreenViewModel(
             val response = pawsaverApi.species(type.getSerialName())
             response.getOrThrow().data
         } catch (e: Exception) {
-            val error = when (e) {
+            when (e) {
                 is CustomApiException -> e.error
                 else -> ApiData.Error(
                     _apiErrors = listOf(

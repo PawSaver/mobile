@@ -11,17 +11,14 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material3.Button
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -34,14 +31,12 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
@@ -55,18 +50,18 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import com.pawsaver.app.core.ui.components.MinimalDialog
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.pawsaver.app.core.ui.components.ThemedButton
 import com.pawsaver.app.core.utils.DefaultSpacer
-import com.pawsaver.app.core.utils.Loading
-import com.pawsaver.app.core.utils.koinViewModel
+import com.pawsaver.app.core.utils.LoadingDialog
+import com.pawsaver.app.resources.Res
+import com.pawsaver.app.resources.back_arrow
+import com.pawsaver.app.resources.reset_password_subtitle
+import com.pawsaver.app.resources.reset_password_title
+import com.pawsaver.app.resources.verify_email
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
-import org.koin.compose.viewmodel.koinNavViewModel
-import pawsaver.composeapp.generated.resources.Res
-import pawsaver.composeapp.generated.resources.back_arrow
-import pawsaver.composeapp.generated.resources.reset_password_subtitle
-import pawsaver.composeapp.generated.resources.reset_password_title
-import pawsaver.composeapp.generated.resources.verify_email
+import org.koin.compose.viewmodel.koinViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -76,8 +71,8 @@ fun ResetPasswordScreen(
     onNavigateBack: () -> Unit,
     viewModel: ResetPasswordScreenViewModel = koinViewModel()
 ) {
-    val resetPasswordState by viewModel.resetPasswordState.collectAsState()
-    val scope = rememberCoroutineScope()
+    val resetPasswordState by viewModel.resetPasswordState.collectAsStateWithLifecycle()
+    val coroutineScope = rememberCoroutineScope()
     val snackbarHostState = remember { SnackbarHostState() }
     val verificationCode = remember { mutableStateOf("") }
     val focusRequesters = remember { List(6) { FocusRequester() } }
@@ -110,7 +105,8 @@ fun ResetPasswordScreen(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(innerPadding),
+                .padding(innerPadding)
+                .padding(horizontal = 16.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Spacer(modifier = Modifier.weight(1f))
@@ -124,9 +120,9 @@ fun ResetPasswordScreen(
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 BoxWithConstraints(
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp)
+                    modifier = Modifier.fillMaxWidth()
                 ) {
-                    val boxSize = (maxWidth - 32.dp) / 6 // account for padding and 6 fields
+                    val boxSize = (maxWidth - 32.dp) / 6
                     val focusManager = LocalFocusManager.current
 
                     Row(
@@ -196,11 +192,11 @@ fun ResetPasswordScreen(
                                             .border(
                                                 width = 1.dp,
                                                 color = if (isFocused.value) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline,
-                                                shape = RoundedCornerShape(4.dp)
+                                                shape = RoundedCornerShape(12.dp)
                                             )
                                             .background(
                                                 MaterialTheme.colorScheme.surface,
-                                                RoundedCornerShape(4.dp)
+                                                RoundedCornerShape(12.dp)
                                             )
                                             .fillMaxSize(),
                                         contentAlignment = Alignment.Center
@@ -216,30 +212,23 @@ fun ResetPasswordScreen(
 
             DefaultSpacer()
 
-            Button(
+            ThemedButton(
+                text = stringResource(Res.string.verify_email),
                 onClick = {
                     viewModel.resetPassword(verificationCode.value, encodedPk)
-                },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp)
-            ) {
-                Text(stringResource(Res.string.verify_email))
-            }
+                }
+            )
 
             Spacer(modifier = Modifier.weight(1f))
         }
     }
 
-    when (resetPasswordState) {
+    when (val state = resetPasswordState) {
         ResetPasswordScreenViewModel.ResetPasswordState.Idle -> Unit
-        ResetPasswordScreenViewModel.ResetPasswordState.Loading -> Loading()
-
+        ResetPasswordScreenViewModel.ResetPasswordState.Loading -> LoadingDialog()
         is ResetPasswordScreenViewModel.ResetPasswordState.Error -> {
-            val error =
-                (resetPasswordState as ResetPasswordScreenViewModel.ResetPasswordState.Error).error
-            scope.launch {
-                val result = snackbarHostState.showSnackbar(error.apiErrors.first().message)
+            coroutineScope.launch {
+                val result = snackbarHostState.showSnackbar(state.error.message)
                 if (result == SnackbarResult.Dismissed) {
                     viewModel.resetState()
                 }
@@ -247,9 +236,7 @@ fun ResetPasswordScreen(
         }
 
         is ResetPasswordScreenViewModel.ResetPasswordState.Success -> {
-            val resetToken =
-                (resetPasswordState as ResetPasswordScreenViewModel.ResetPasswordState.Success).response.resetToken
-            onNavigateToNewPassword(resetToken)
+            onNavigateToNewPassword(state.response.resetToken)
             viewModel.resetState()
         }
     }

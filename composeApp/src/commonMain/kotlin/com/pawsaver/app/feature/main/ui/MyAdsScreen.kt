@@ -18,14 +18,15 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import com.pawsaver.app.core.ui.components.MinimalDialog
-import com.pawsaver.app.core.utils.koinViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.pawsaver.app.core.ui.components.ThemedDialog
+import com.pawsaver.app.core.utils.LoadingDialog
 import com.pawsaver.app.feature.main.ui.components.AdoptionPetCard
+import org.koin.compose.viewmodel.koinViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -34,12 +35,11 @@ fun MyAdsScreen(
     onNavigateBack: () -> Unit,
     viewModel: MyAdsScreenViewModel = koinViewModel(),
 ) {
-    val myAdsScreenState by viewModel.myAdsScreenState.collectAsState()
-    val listingItems =
-        when (val state = myAdsScreenState) {
-            is MyAdsScreenViewModel.MyAdsScreenState.Success -> state.response.results
-            else -> emptyList()
-        }
+    val myAdsScreenState by viewModel.myAdsScreenState.collectAsStateWithLifecycle()
+    val listingItems = when (val state = myAdsScreenState) {
+        is MyAdsScreenViewModel.MyAdsScreenState.Success -> state.response.results
+        else -> emptyList()
+    }
 
     Scaffold(
         modifier = Modifier.fillMaxSize(),
@@ -94,12 +94,10 @@ fun MyAdsScreen(
                 }
             }
 
-            when (myAdsScreenState) {
-                MyAdsScreenViewModel.MyAdsScreenState.Loading -> MinimalDialog("Loading", true)
+            when (val state = myAdsScreenState) {
+                MyAdsScreenViewModel.MyAdsScreenState.Loading -> LoadingDialog()
                 is MyAdsScreenViewModel.MyAdsScreenState.Error -> {
-                    val errorMessage =
-                        (myAdsScreenState as MyAdsScreenViewModel.MyAdsScreenState.Error).error.message
-                    MinimalDialog(errorMessage)
+                    ThemedDialog(state.error.message)
                 }
 
                 else -> Unit

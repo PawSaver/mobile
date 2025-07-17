@@ -2,23 +2,30 @@ package com.pawsaver.app.feature.main.ui.components
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.*
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
 import com.pawsaver.app.feature.main.data.AdoptionListingsResponse
+import com.pawsaver.app.resources.Res
+import com.pawsaver.app.resources.compose_multiplatform
 import org.jetbrains.compose.resources.painterResource
-import pawsaver.composeapp.generated.resources.Res
-import pawsaver.composeapp.generated.resources.compose_multiplatform
 
 @Composable
 fun AdoptionPetCard(
@@ -36,7 +43,7 @@ fun AdoptionPetCard(
         shape = RoundedCornerShape(12.dp),
         elevation = CardDefaults.cardElevation(defaultElevation = 4.dp),
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surface
+            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh // Use a themed surface color for the card background
         )
     ) {
         Column(
@@ -50,7 +57,7 @@ fun AdoptionPetCard(
                     .fillMaxWidth()
                     .height(200.dp) // Fixed height for consistency
                     .clip(RoundedCornerShape(8.dp))
-                    .background(Color.LightGray)
+                    .background(MaterialTheme.colorScheme.surfaceContainerHighest) // Themed placeholder background
             ) {
                 AsyncImage(
                     model = listing.photoUrl, // Placeholder
@@ -74,24 +81,22 @@ fun AdoptionPetCard(
                 // Name
                 Text(
                     text = listing.name,
-                    fontSize = 18.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onSurface
+                    style = MaterialTheme.typography.titleMedium, // Using Material Theme typography
+                    color = MaterialTheme.colorScheme.onSurface // Themed text color
                 )
 
                 // Breed and Type
                 Text(
                     text = "${listing.breed} (${listing.type})",
-                    fontSize = 14.sp,
-                    fontWeight = FontWeight.Medium,
-                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f)
+                    style = MaterialTheme.typography.bodyMedium, // Using Material Theme typography
+                    color = MaterialTheme.colorScheme.onSurfaceVariant // Themed text color
                 )
 
                 // Description
                 Text(
                     text = listing.description,
-                    fontSize = 12.sp,
-                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
+                    style = MaterialTheme.typography.bodySmall, // Using Material Theme typography
+                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f), // Themed text color with transparency
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis
                 )

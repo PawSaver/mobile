@@ -13,8 +13,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Bookmark
 import androidx.compose.material.icons.filled.BookmarkRemove
-import androidx.compose.material.icons.outlined.Bookmark
-import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -28,20 +26,34 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import com.pawsaver.app.core.ui.components.MinimalDialog
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.pawsaver.app.core.ui.components.ThemedButton
+import com.pawsaver.app.core.ui.components.ThemedDialog
+import com.pawsaver.app.core.utils.DefaultSpacer
 import com.pawsaver.app.core.utils.Loading
-import com.pawsaver.app.core.utils.koinViewModel
 import com.pawsaver.app.feature.main.ui.components.PetDetailsSection
 import com.pawsaver.app.feature.main.ui.components.PetImage
+import com.pawsaver.app.resources.Res
+import com.pawsaver.app.resources.adoption_details_add_bookmark
+import com.pawsaver.app.resources.adoption_details_adopt
+import com.pawsaver.app.resources.adoption_details_contact_address
+import com.pawsaver.app.resources.adoption_details_contact_dial
+import com.pawsaver.app.resources.adoption_details_contact_email
+import com.pawsaver.app.resources.adoption_details_contact_info
+import com.pawsaver.app.resources.adoption_details_contact_name
+import com.pawsaver.app.resources.adoption_details_contact_website
+import com.pawsaver.app.resources.adoption_details_remove_bookmark
+import com.pawsaver.app.resources.adoption_details_title
+import com.pawsaver.app.resources.back_arrow
+import org.jetbrains.compose.resources.stringResource
+import org.koin.compose.viewmodel.koinViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -50,8 +62,8 @@ fun AdoptionDetailsScreen(
     onNavigateBack: () -> Unit,
     viewModel: AdoptionDetailsScreenViewModel = koinViewModel(),
 ) {
-    val adoptionDetailsScreenState by viewModel.adoptionDetailsScreenState.collectAsState()
-    val bookmarkState by viewModel.bookmarkState.collectAsState()
+    val adoptionDetailsScreenState by viewModel.adoptionDetailsScreenState.collectAsStateWithLifecycle()
+    val bookmarkState by viewModel.bookmarkState.collectAsStateWithLifecycle()
     var bookmarked by remember { mutableStateOf(false) }
 
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
@@ -63,7 +75,7 @@ fun AdoptionDetailsScreen(
     }
 
     if (bookmarkState.isNotEmpty()) {
-        MinimalDialog(bookmarkState) {
+        ThemedDialog(bookmarkState) {
             viewModel.resetBookmarkState()
         }
     }
@@ -72,12 +84,12 @@ fun AdoptionDetailsScreen(
         modifier = Modifier.fillMaxSize(),
         topBar = {
             TopAppBar(
-                title = { Text("Pet Details") },
+                title = { Text(stringResource(Res.string.adoption_details_title)) },
                 navigationIcon = {
                     IconButton(onClick = onNavigateBack) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "Back",
+                            contentDescription = stringResource(Res.string.back_arrow),
                             tint = MaterialTheme.colorScheme.onPrimary,
                         )
                     }
@@ -90,7 +102,7 @@ fun AdoptionDetailsScreen(
                         }) {
                             Icon(
                                 imageVector = Icons.Filled.BookmarkRemove,
-                                contentDescription = "Favorite",
+                                contentDescription = stringResource(Res.string.adoption_details_remove_bookmark),
                                 tint = MaterialTheme.colorScheme.onPrimary,
                             )
                         }
@@ -101,7 +113,7 @@ fun AdoptionDetailsScreen(
                         }) {
                             Icon(
                                 imageVector = Icons.Filled.Bookmark,
-                                contentDescription = "Favorite",
+                                contentDescription = stringResource(Res.string.adoption_details_add_bookmark),
                                 tint = MaterialTheme.colorScheme.onPrimary,
                             )
                         }
@@ -115,18 +127,17 @@ fun AdoptionDetailsScreen(
             )
         },
     ) { paddingValues ->
-        when (adoptionDetailsScreenState) {
+        when (val state = adoptionDetailsScreenState) {
             AdoptionDetailsScreenViewModel.AdoptionDetailsScreenState.Idle -> Unit
             AdoptionDetailsScreenViewModel.AdoptionDetailsScreenState.Loading -> Loading()
             is AdoptionDetailsScreenViewModel.AdoptionDetailsScreenState.Error -> {
-                val error =
-                    (adoptionDetailsScreenState as AdoptionDetailsScreenViewModel.AdoptionDetailsScreenState.Error).error.message
-                MinimalDialog(error)
+                ThemedDialog(state.error.message) {
+                    viewModel.resetState()
+                }
             }
 
             is AdoptionDetailsScreenViewModel.AdoptionDetailsScreenState.Success -> {
-                val pet =
-                    (adoptionDetailsScreenState as AdoptionDetailsScreenViewModel.AdoptionDetailsScreenState.Success).response
+                val pet = state.response
                 bookmarked = pet.isBookmarked
                 Column(
                     modifier =
@@ -144,14 +155,12 @@ fun AdoptionDetailsScreen(
                                 .padding(horizontal = 16.dp)
                                 .verticalScroll(rememberScrollState()), // Make content scrollable
                     ) {
-                        Spacer(modifier = Modifier.height(16.dp)) // Padding above carousel
+                        DefaultSpacer()
 
-                        // Image Carousel
                         PetImage(pet.photoUrl)
 
-                        Spacer(modifier = Modifier.height(16.dp))
+                        DefaultSpacer()
 
-                        // Pet Details
                         PetDetailsSection(
                             pet.name,
                             pet.breed,
@@ -164,24 +173,21 @@ fun AdoptionDetailsScreen(
                             pet.isVaccinated,
                         )
 
-                        Spacer(modifier = Modifier.height(16.dp)) // Extra padding at bottom of content
+                        DefaultSpacer()
                     }
 
-                    // Divider
                     HorizontalDivider(
                         thickness = 1.dp,
                     )
 
-                    // Action Button (stuck to bottom, styled like sign-in button)
-                    Button(
+                    ThemedButton(
+                        text = stringResource(
+                            Res.string.adoption_details_adopt,
+                            pet.name
+                        ),
                         onClick = { showBottomSheet = true },
-                        modifier =
-                            Modifier
-                                .padding(horizontal = 16.dp, vertical = 8.dp)
-                                .fillMaxWidth(),
-                    ) {
-                        Text("ADOPT ${pet.name.uppercase()}")
-                    }
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
+                    )
 
                     if (showBottomSheet) {
                         ModalBottomSheet(
@@ -194,47 +200,49 @@ fun AdoptionDetailsScreen(
                                         .padding(16.dp)
                                         .fillMaxWidth(),
                             ) {
-                                Text("Contact Info", style = MaterialTheme.typography.titleLarge)
+                                Text(
+                                    stringResource(Res.string.adoption_details_contact_info),
+                                    style = MaterialTheme.typography.titleLarge
+                                )
                                 Spacer(modifier = Modifier.height(8.dp))
-                                Text("Name: ${pet.contactInfo.fullName}")
-                                Button(
-                                    onClick = {
-                                        urlHandler.openUri("mailto://${pet.contactInfo.email}")
-                                    },
-                                    modifier =
-                                        Modifier
-                                            .fillMaxWidth()
-                                            .padding(vertical = 4.dp),
-                                ) {
-                                    Text(
-                                        text = "Email: ${pet.contactInfo.email}",
-                                        modifier = Modifier.fillMaxWidth(),
-                                        textAlign = TextAlign.Center,
-                                        style = MaterialTheme.typography.titleMedium,
+                                Text(
+                                    stringResource(
+                                        Res.string.adoption_details_contact_name,
+                                        pet.contactInfo.fullName
                                     )
-                                }
-                                Button(
-                                    onClick = {
-                                        urlHandler.openUri("tel://${pet.contactInfo.phone}")
-                                    },
-                                    modifier =
-                                        Modifier
-                                            .fillMaxWidth()
-                                            .padding(vertical = 4.dp),
-                                ) {
-                                    Text(
-                                        text = "Dial: ${pet.contactInfo.phone}",
-                                        modifier = Modifier.fillMaxWidth(),
-                                        textAlign = TextAlign.Center,
-                                        style = MaterialTheme.typography.titleMedium,
-                                    )
-                                }
+                                )
+                                ThemedButton(
+                                    text = stringResource(
+                                        Res.string.adoption_details_contact_email,
+                                        pet.contactInfo.email
+                                    ),
+                                    onClick = { urlHandler.openUri("mailto://${pet.contactInfo.email}") },
+                                    modifier = Modifier.padding(vertical = 4.dp)
+                                )
+                                ThemedButton(
+                                    text = stringResource(
+                                        Res.string.adoption_details_contact_dial,
+                                        pet.contactInfo.phone
+                                    ),
+                                    onClick = { urlHandler.openUri("tel://${pet.contactInfo.phone}") },
+                                    modifier = Modifier.padding(vertical = 4.dp)
+                                )
                                 if (pet.contactInfo.isShelter) {
                                     pet.contactInfo.address?.let {
-                                        Text("Address: $it")
+                                        Text(
+                                            stringResource(
+                                                Res.string.adoption_details_contact_address,
+                                                it
+                                            )
+                                        )
                                     }
                                     pet.contactInfo.website?.let {
-                                        Text("Website: $it")
+                                        Text(
+                                            stringResource(
+                                                Res.string.adoption_details_contact_website,
+                                                it
+                                            )
+                                        )
                                     }
                                 }
                             }

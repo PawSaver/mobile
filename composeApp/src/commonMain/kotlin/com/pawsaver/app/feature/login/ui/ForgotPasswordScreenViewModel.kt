@@ -12,7 +12,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-
 class ForgotPasswordScreenViewModel(
     private val pawsaverApi: PawsaverApi
 ) : ViewModel() {
@@ -33,7 +32,7 @@ class ForgotPasswordScreenViewModel(
             _forgotPasswordState.update { ForgotPasswordScreenState.Loading }
             pawsaverApi.forgotPassword(email)
                 .onSuccess { response ->
-                    Logger.d("Shelter Sign-up successful: ${response.data}")
+                    Logger.d("Forgot password succeeded: ${response.data}")
                     _forgotPasswordState.update { ForgotPasswordScreenState.Success(response.data) }
                 }
                 .onFailure { e ->
@@ -48,7 +47,7 @@ class ForgotPasswordScreenViewModel(
                             )
                         )
                     }
-                    Logger.e("Shelter Sign-up failed: $error", e)
+                    Logger.e("Forgot password failed: $error", e)
                     _forgotPasswordState.update { ForgotPasswordScreenState.Error(error) }
                 }
         }

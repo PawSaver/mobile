@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.grid.GridCells
@@ -20,9 +19,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.Search
-import androidx.compose.material3.Button
 import androidx.compose.material3.Card
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenuBox
@@ -39,51 +36,53 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.pawsaver.app.core.ui.components.ThemedInputField
 import com.pawsaver.app.core.utils.Loading
-import com.pawsaver.app.core.utils.LoadingV2
 import com.pawsaver.app.core.utils.calculateWindowSizeClass
-import com.pawsaver.app.core.utils.getStringArrayBlocking
-import com.pawsaver.app.core.utils.koinViewModel
 import com.pawsaver.app.feature.main.data.AnimalType
 import com.pawsaver.app.feature.main.data.Gender
 import com.pawsaver.app.feature.main.ui.components.AdoptionPetCard
+import com.pawsaver.app.resources.Res
+import com.pawsaver.app.resources.age
+import com.pawsaver.app.resources.age_selected
+import com.pawsaver.app.resources.age_title
+import com.pawsaver.app.resources.apply
+import com.pawsaver.app.resources.breed
+import com.pawsaver.app.resources.breed_hint
+import com.pawsaver.app.resources.breed_title
+import com.pawsaver.app.resources.cancel
+import com.pawsaver.app.resources.clear_search
+import com.pawsaver.app.resources.gender
+import com.pawsaver.app.resources.gender_title
+import com.pawsaver.app.resources.genders
+import com.pawsaver.app.resources.no_pets
+import com.pawsaver.app.resources.no_pets_filter
+import com.pawsaver.app.resources.search
+import com.pawsaver.app.resources.search_icon
+import com.pawsaver.app.resources.type
+import com.pawsaver.app.resources.type_title
+import com.pawsaver.app.resources.types
+import com.pawsaver.app.resources.weight
+import com.pawsaver.app.resources.weight_selected
+import com.pawsaver.app.resources.weight_title
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.getStringArray
 import org.jetbrains.compose.resources.stringArrayResource
 import org.jetbrains.compose.resources.stringResource
-import pawsaver.composeapp.generated.resources.Res
-import pawsaver.composeapp.generated.resources.age
-import pawsaver.composeapp.generated.resources.age_selected
-import pawsaver.composeapp.generated.resources.age_title
-import pawsaver.composeapp.generated.resources.apply
-import pawsaver.composeapp.generated.resources.breed
-import pawsaver.composeapp.generated.resources.breed_hint
-import pawsaver.composeapp.generated.resources.breed_title
-import pawsaver.composeapp.generated.resources.cancel
-import pawsaver.composeapp.generated.resources.clear_search
-import pawsaver.composeapp.generated.resources.gender
-import pawsaver.composeapp.generated.resources.gender_title
-import pawsaver.composeapp.generated.resources.genders
-import pawsaver.composeapp.generated.resources.no_pets
-import pawsaver.composeapp.generated.resources.no_pets_filter
-import pawsaver.composeapp.generated.resources.search
-import pawsaver.composeapp.generated.resources.search_icon
-import pawsaver.composeapp.generated.resources.type
-import pawsaver.composeapp.generated.resources.type_title
-import pawsaver.composeapp.generated.resources.types
-import pawsaver.composeapp.generated.resources.weight
-import pawsaver.composeapp.generated.resources.weight_selected
-import pawsaver.composeapp.generated.resources.weight_title
+import org.koin.compose.viewmodel.koinViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -92,7 +91,8 @@ fun HomeScreen(
     errorHandler: (String, resetState: (() -> Unit)?) -> Unit,
     viewModel: HomeScreenViewModel = koinViewModel()
 ) {
-    val homeScreenState by viewModel.homeScreenState.collectAsState()
+    val homeScreenState by viewModel.homeScreenState.collectAsStateWithLifecycle()
+    val coroutineScope = rememberCoroutineScope()
     var searchQuery by remember { mutableStateOf("") }
     var selectedType by remember { mutableStateOf<AnimalType?>(null) }
     var selectedBreed by remember { mutableStateOf<String?>(null) }
@@ -199,14 +199,11 @@ fun HomeScreen(
             modifier = Modifier
                 .padding(top = 16.dp)
         ) {
-            OutlinedTextField(
+            ThemedInputField(
                 value = searchQuery,
                 onValueChange = { searchQuery = it },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp),
-                placeholder = { Text(stringResource(Res.string.search)) },
-                singleLine = true,
+                placeholder = stringResource(Res.string.search),
+                modifier = Modifier.padding(horizontal = 16.dp),
                 trailingIcon = {
                     if (searchQuery.isEmpty()) {
                         Icon(
@@ -328,7 +325,7 @@ fun HomeScreen(
 
         when (homeScreenState) {
             HomeScreenViewModel.HomeScreenState.Idle -> Unit
-            HomeScreenViewModel.HomeScreenState.Loading -> LoadingV2()
+            HomeScreenViewModel.HomeScreenState.Loading -> Loading()
 
             is HomeScreenViewModel.HomeScreenState.Success -> {
                 val listingItems =
@@ -516,13 +513,15 @@ fun HomeScreen(
                             }
                             TextButton(
                                 onClick = {
-                                    selectedBreed =
-                                        if (tempBreed.isNotBlank() && tempBreed !in allBreeds) {
-                                            getStringArrayBlocking(Res.array.types)[7]
-                                        } else {
-                                            tempBreed
-                                        }
-                                    showBreedDialog = false
+                                    coroutineScope.launch {
+                                        selectedBreed =
+                                            if (tempBreed.isNotBlank() && tempBreed !in allBreeds) {
+                                                getStringArray(Res.array.types)[7]
+                                            } else {
+                                                tempBreed
+                                            }
+                                        showBreedDialog = false
+                                    }
                                 }
                             ) {
                                 Text(stringResource(Res.string.apply))

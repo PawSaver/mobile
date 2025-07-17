@@ -52,7 +52,7 @@ class VerifyEmailScreenViewModel(
                             )
                         )
                     }
-                    Logger.e("Sign-up failed: $error", e)
+                    Logger.e("Email verification failed: $error", e)
                     _verifyState.update { VerifyScreenState.Error(error) }
                 }
         }

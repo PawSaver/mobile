@@ -18,15 +18,20 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import com.pawsaver.app.core.ui.components.MinimalDialog
-import com.pawsaver.app.core.utils.Loading
-import com.pawsaver.app.core.utils.koinViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.pawsaver.app.core.ui.components.ThemedDialog
+import com.pawsaver.app.core.utils.LoadingDialog
 import com.pawsaver.app.feature.main.ui.components.AdoptionPetCard
+import com.pawsaver.app.resources.Res
+import com.pawsaver.app.resources.back_arrow
+import com.pawsaver.app.resources.bookmarks_title
+import com.pawsaver.app.resources.no_bookmarks
+import org.jetbrains.compose.resources.stringResource
+import org.koin.compose.viewmodel.koinViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -35,23 +40,22 @@ fun BookmarksScreen(
     onNavigateBack: () -> Unit,
     viewModel: BookmarksScreenViewModel = koinViewModel(),
 ) {
-    val bookmarksScreenState by viewModel.bookmarksScreenState.collectAsState()
-    val listingItems =
-        when (val state = bookmarksScreenState) {
-            is BookmarksScreenViewModel.BookmarksScreenState.Success -> state.response.results
-            else -> emptyList()
-        }
+    val bookmarksScreenState by viewModel.bookmarksScreenState.collectAsStateWithLifecycle()
+    val listingItems = when (val state = bookmarksScreenState) {
+        is BookmarksScreenViewModel.BookmarksScreenState.Success -> state.response.results
+        else -> emptyList()
+    }
 
     Scaffold(
         modifier = Modifier.fillMaxSize(),
         topBar = {
             TopAppBar(
-                title = { Text("Bookmarks") },
+                title = { Text(stringResource(Res.string.bookmarks_title)) },
                 navigationIcon = {
                     IconButton(onClick = onNavigateBack) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "Back",
+                            contentDescription = stringResource(Res.string.back_arrow),
                             tint = MaterialTheme.colorScheme.onPrimary,
                         )
                     }
@@ -91,16 +95,16 @@ fun BookmarksScreen(
                             .fillMaxSize(),
                     contentAlignment = Alignment.Center,
                 ) {
-                    Text("No ads bookmarked")
+                    Text(stringResource(Res.string.no_bookmarks))
                 }
             }
 
-            when (bookmarksScreenState) {
-                BookmarksScreenViewModel.BookmarksScreenState.Loading -> Loading()
+            when (val state = bookmarksScreenState) {
+                BookmarksScreenViewModel.BookmarksScreenState.Loading -> LoadingDialog()
                 is BookmarksScreenViewModel.BookmarksScreenState.Error -> {
-                    val errorMessage =
-                        (bookmarksScreenState as BookmarksScreenViewModel.BookmarksScreenState.Error).error.message
-                    MinimalDialog(errorMessage)
+                    ThemedDialog(state.error.message) {
+                        viewModel.resetState()
+                    }
                 }
 
                 else -> Unit

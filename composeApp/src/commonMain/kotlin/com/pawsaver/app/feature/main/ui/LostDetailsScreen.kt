@@ -13,7 +13,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -27,7 +26,6 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -36,15 +34,29 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalUriHandler
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pawsaver.app.core.data.GpsPosition
-import com.pawsaver.app.core.ui.components.MinimalDialog
+import com.pawsaver.app.core.ui.components.ThemedButton
+import com.pawsaver.app.core.ui.components.ThemedDialog
+import com.pawsaver.app.core.utils.DefaultSpacer
 import com.pawsaver.app.core.utils.Loading
-import com.pawsaver.app.core.utils.koinViewModel
 import com.pawsaver.app.feature.main.ui.components.LocationVisualizer
 import com.pawsaver.app.feature.main.ui.components.PetDetailsSection
 import com.pawsaver.app.feature.main.ui.components.PetImage
+import com.pawsaver.app.resources.Res
+import com.pawsaver.app.resources.back_arrow
+import com.pawsaver.app.resources.lost_details_contact_address
+import com.pawsaver.app.resources.lost_details_contact_dial
+import com.pawsaver.app.resources.lost_details_contact_email
+import com.pawsaver.app.resources.lost_details_contact_info
+import com.pawsaver.app.resources.lost_details_contact_name
+import com.pawsaver.app.resources.lost_details_contact_owner
+import com.pawsaver.app.resources.lost_details_contact_website
+import com.pawsaver.app.resources.lost_details_location
+import com.pawsaver.app.resources.lost_details_title
+import org.jetbrains.compose.resources.stringResource
+import org.koin.compose.viewmodel.koinViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -53,7 +65,7 @@ fun LostDetailsScreen(
     onNavigateBack: () -> Unit,
     viewModel: LostDetailsScreenViewModel = koinViewModel(),
 ) {
-    val lostDetailsScreenState by viewModel.lostDetailsScreenState.collectAsState()
+    val lostDetailsScreenState by viewModel.lostDetailsScreenState.collectAsStateWithLifecycle()
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     var showBottomSheet by remember { mutableStateOf(false) }
     val urlHandler = LocalUriHandler.current
@@ -66,12 +78,12 @@ fun LostDetailsScreen(
         modifier = Modifier.fillMaxSize(),
         topBar = {
             TopAppBar(
-                title = { Text("Pet Details") },
+                title = { Text(stringResource(Res.string.lost_details_title)) },
                 navigationIcon = {
                     IconButton(onClick = onNavigateBack) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "Back",
+                            contentDescription = stringResource(Res.string.back_arrow),
                             tint = MaterialTheme.colorScheme.onPrimary,
                         )
                     }
@@ -84,18 +96,17 @@ fun LostDetailsScreen(
             )
         },
     ) { paddingValues ->
-        when (lostDetailsScreenState) {
+        when (val state = lostDetailsScreenState) {
             LostDetailsScreenViewModel.LostDetailsScreenState.Idle -> Unit
             LostDetailsScreenViewModel.LostDetailsScreenState.Loading -> Loading()
             is LostDetailsScreenViewModel.LostDetailsScreenState.Error -> {
-                val error =
-                    (lostDetailsScreenState as LostDetailsScreenViewModel.LostDetailsScreenState.Error).error.message
-                MinimalDialog(error)
+                ThemedDialog(state.error.message) {
+                    viewModel.resetState()
+                }
             }
 
             is LostDetailsScreenViewModel.LostDetailsScreenState.Success -> {
-                val pet =
-                    (lostDetailsScreenState as LostDetailsScreenViewModel.LostDetailsScreenState.Success).response
+                val pet = state.response
                 Column(
                     modifier =
                         Modifier
@@ -112,12 +123,12 @@ fun LostDetailsScreen(
                                 .padding(horizontal = 16.dp)
                                 .verticalScroll(rememberScrollState()), // Make content scrollable
                     ) {
-                        Spacer(modifier = Modifier.height(16.dp)) // Padding above carousel
+                        DefaultSpacer()
 
                         // Image Carousel
                         PetImage(pet.photoUrl)
 
-                        Spacer(modifier = Modifier.height(16.dp))
+                        DefaultSpacer()
 
                         // Pet Details
                         PetDetailsSection(
@@ -134,7 +145,7 @@ fun LostDetailsScreen(
                             lastSeenDate = pet.lastSeenDate,
                         )
 
-                        Spacer(modifier = Modifier.height(16.dp)) // Extra padding at bottom of content
+                        DefaultSpacer()
 
 //                        if (pet.latitude != null && pet.longitude != null) {
                         val locationShape = RoundedCornerShape(10.dp)
@@ -151,11 +162,11 @@ fun LostDetailsScreen(
 //                                    latitude = pet.latitude.toDouble(),
 //                                    longitude = pet.longitude.toDouble()
                                 ),
-                            title = "Last seen location",
+                            title = stringResource(Res.string.lost_details_location),
                         )
 //                        }
 
-                        Spacer(modifier = Modifier.height(16.dp))
+                        DefaultSpacer()
                     }
 
                     // Divider
@@ -164,15 +175,11 @@ fun LostDetailsScreen(
                     )
 
                     // Action Button (stuck to bottom, styled like sign-in button)
-                    Button(
+                    ThemedButton(
+                        text = stringResource(Res.string.lost_details_contact_owner),
                         onClick = { showBottomSheet = true },
-                        modifier =
-                            Modifier
-                                .padding(horizontal = 16.dp, vertical = 8.dp)
-                                .fillMaxWidth(),
-                    ) {
-                        Text("Contact Owner")
-                    }
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
+                    )
 
                     if (showBottomSheet) {
                         ModalBottomSheet(
@@ -185,47 +192,38 @@ fun LostDetailsScreen(
                                         .padding(16.dp)
                                         .fillMaxWidth(),
                             ) {
-                                Text("Contact Info", style = MaterialTheme.typography.titleLarge)
+                                Text(
+                                    stringResource(Res.string.lost_details_contact_info),
+                                    style = MaterialTheme.typography.titleLarge
+                                )
                                 Spacer(modifier = Modifier.height(8.dp))
-                                Text("Name: ${pet.contactInfo.fullName}")
-                                Button(
-                                    onClick = {
-                                        urlHandler.openUri("mailto://${pet.contactInfo.email}")
-                                    },
-                                    modifier =
-                                        Modifier
-                                            .fillMaxWidth()
-                                            .padding(vertical = 4.dp),
-                                ) {
-                                    Text(
-                                        text = "Email: ${pet.contactInfo.email}",
-                                        modifier = Modifier.fillMaxWidth(),
-                                        textAlign = TextAlign.Center,
-                                        style = MaterialTheme.typography.titleMedium,
-                                    )
-                                }
-                                Button(
-                                    onClick = {
-                                        urlHandler.openUri("tel://${pet.contactInfo.phone}")
-                                    },
-                                    modifier =
-                                        Modifier
-                                            .fillMaxWidth()
-                                            .padding(vertical = 4.dp),
-                                ) {
-                                    Text(
-                                        text = "Dial: ${pet.contactInfo.phone}",
-                                        modifier = Modifier.fillMaxWidth(),
-                                        textAlign = TextAlign.Center,
-                                        style = MaterialTheme.typography.titleMedium,
-                                    )
-                                }
+                                Text(stringResource(Res.string.lost_details_contact_name, pet.contactInfo.fullName))
+                                ThemedButton(
+                                    text = stringResource(Res.string.lost_details_contact_email,pet.contactInfo.email ),
+                                    onClick = { urlHandler.openUri("mailto://${pet.contactInfo.email}") },
+                                    modifier = Modifier.padding(vertical = 4.dp)
+                                )
+                                ThemedButton(
+                                    text = stringResource(Res.string.lost_details_contact_dial,pet.contactInfo.phone ),
+                                    onClick = { urlHandler.openUri("tel://${pet.contactInfo.phone}") },
+                                    modifier = Modifier.padding(vertical = 4.dp)
+                                )
                                 if (pet.contactInfo.isShelter) {
                                     pet.contactInfo.address?.let {
-                                        Text("Address: $it")
+                                        Text(
+                                            stringResource(
+                                                Res.string.lost_details_contact_address,
+                                                it
+                                            )
+                                        )
                                     }
                                     pet.contactInfo.website?.let {
-                                        Text("Website: $it")
+                                        Text(
+                                            stringResource(
+                                                Res.string.lost_details_contact_website,
+                                                it
+                                            )
+                                        )
                                     }
                                 }
                             }

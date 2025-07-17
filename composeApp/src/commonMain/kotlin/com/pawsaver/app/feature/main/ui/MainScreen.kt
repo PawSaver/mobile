@@ -15,17 +15,21 @@ import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
 import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.pawsaver.app.core.utils.calculateWindowSizeClass
-import com.pawsaver.app.core.utils.koinViewModel
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.stringResource
+import org.koin.compose.viewmodel.koinViewModel
+import com.pawsaver.app.resources.Res
+import com.pawsaver.app.resources.main_screen_add_pet
+import com.pawsaver.app.resources.main_screen_report_pet
 
 @Composable
 fun MainScreen(
@@ -43,7 +47,7 @@ fun MainScreen(
     val currentDestination = currentBackStackEntry?.destination
     val scope = rememberCoroutineScope()
     val snackbarHostState = remember { SnackbarHostState() }
-    val isUserSignedIn by viewModel.isUserSignedIn.collectAsState()
+    val isUserSignedIn by viewModel.isUserSignedIn.collectAsStateWithLifecycle()
 
     val windowSizeClass = calculateWindowSizeClass()
     val useNavRail = windowSizeClass.widthSizeClass >= WindowWidthSizeClass.Medium
@@ -57,16 +61,26 @@ fun MainScreen(
                         destination.hasRoute(BottomNavRouting.Home::class) -> {
                             ExtendedFloatingActionButton(
                                 onClick = { onNavigateToAddAdoptionListingScreen() },
-                                icon = { Icon(Icons.Filled.Add, "Add pet") },
-                                text = { Text(text = "Add pet") },
+                                icon = {
+                                    Icon(
+                                        Icons.Filled.Add,
+                                        stringResource(Res.string.main_screen_add_pet)
+                                    )
+                                },
+                                text = { Text(text = stringResource(Res.string.main_screen_add_pet)) },
                             )
                         }
 
                         destination.hasRoute(BottomNavRouting.Lost::class) -> {
                             ExtendedFloatingActionButton(
                                 onClick = { onNavigateToAddLostListingScreen() },
-                                icon = { Icon(Icons.Filled.Add, "Report pet") },
-                                text = { Text(text = "Report pet") },
+                                icon = {
+                                    Icon(
+                                        Icons.Filled.Add,
+                                        stringResource(Res.string.main_screen_report_pet)
+                                    )
+                                },
+                                text = { Text(text = stringResource(Res.string.main_screen_report_pet)) },
                             )
                         }
                     }

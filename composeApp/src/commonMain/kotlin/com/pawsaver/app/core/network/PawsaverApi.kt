@@ -21,7 +21,6 @@ import com.pawsaver.app.feature.login.data.VerifyEmailBody
 import com.pawsaver.app.feature.login.data.VerifyEmailResponse
 import com.pawsaver.app.feature.main.data.AdoptionListingResponse
 import com.pawsaver.app.feature.main.data.AdoptionListingsResponse
-import com.pawsaver.app.feature.main.data.AnimalType
 import com.pawsaver.app.feature.main.data.BookmarkBody
 import com.pawsaver.app.feature.main.data.BookmarkResponse
 import com.pawsaver.app.feature.main.data.LostListingResponse
@@ -404,6 +403,7 @@ class PawsaverApi(
         return safeApiCall {
             httpClient.get(SPECIES_ENDPOINT) {
                 addAuthToken()
+                parameter("type", type)
             }
         }
     }
@@ -416,7 +416,7 @@ class PawsaverApi(
         }
     }
 
-    companion object {
+    companion object Companion {
         val LOGIN_ENDPOINT = "${BuildKonfig.API_URL}/login"
         val REGISTER_ENDPOINT = "${BuildKonfig.API_URL}/register"
         val REGISTER_SHELTER_ENDPOINT = "${BuildKonfig.API_URL}/register_shelter"

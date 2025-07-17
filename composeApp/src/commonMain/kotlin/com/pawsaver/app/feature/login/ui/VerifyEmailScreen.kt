@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
@@ -29,18 +28,17 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
@@ -54,9 +52,17 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import com.pawsaver.app.core.ui.components.MinimalDialog
-import com.pawsaver.app.core.utils.koinViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.pawsaver.app.core.utils.LoadingDialog
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.stringResource
+import org.koin.compose.viewmodel.koinViewModel
+import com.pawsaver.app.resources.Res
+import com.pawsaver.app.resources.back_arrow
+import com.pawsaver.app.resources.verify_email_button
+import com.pawsaver.app.resources.verify_email_check
+import com.pawsaver.app.resources.verify_email_confirm
+import com.pawsaver.app.resources.verify_email_title
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -66,7 +72,7 @@ fun VerifyEmailScreen(
     onNavigateToHomeScreen: () -> Unit,
     viewModel: VerifyEmailScreenViewModel = koinViewModel()
 ) {
-    val verifyState by viewModel.verifyState.collectAsState()
+    val verifyState by viewModel.verifyState.collectAsStateWithLifecycle()
     val scope = rememberCoroutineScope()
     val snackbarHostState = remember { SnackbarHostState() }
     val verificationCode = remember { mutableStateOf("") }
@@ -77,7 +83,7 @@ fun VerifyEmailScreen(
             CenterAlignedTopAppBar(
                 title = {
                     Text(
-                        text = "Verify Email",
+                        text = stringResource(Res.string.verify_email_title),
                         modifier = Modifier.fillMaxWidth()
                     )
                 },
@@ -87,48 +93,47 @@ fun VerifyEmailScreen(
                     ) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "Localized description"
+                            contentDescription = stringResource(Res.string.back_arrow)
                         )
                     }
                 }
             )
         },
+        snackbarHost = {
+            SnackbarHost(snackbarHostState)
+        }
     ) { innerPadding ->
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(innerPadding),
+                .padding(innerPadding)
+                .padding(horizontal = 16.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Spacer(modifier = Modifier.height(64.dp))
-
-            // Profile icon
-            Box(
-                modifier = Modifier
-                    .size(100.dp)
-                    .clip(CircleShape),
-                contentAlignment = Alignment.Center
-            ) {
-                Text("Icon")
-            }
-
             Spacer(modifier = Modifier.height(24.dp))
 
-            // Placeholder for text that appears to be blurred in the image
-            Text("Placeholder for blurred text")
-            Text("Additional placeholder for more blurred text")
+            Text(
+                stringResource(Res.string.verify_email_check),
+                modifier = Modifier.fillMaxWidth(),
+                textAlign = TextAlign.Center
+            )
+            Spacer(modifier = Modifier.height(8.dp))
+            Text(
+                stringResource(Res.string.verify_email_confirm, email),
+                modifier = Modifier.fillMaxWidth(),
+                textAlign = TextAlign.Center
+            )
 
             Spacer(modifier = Modifier.height(80.dp))
 
-            // 6-digit verification code input
             Column(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 BoxWithConstraints(
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp)
+                    modifier = Modifier.fillMaxWidth()
                 ) {
-                    val boxSize = (maxWidth - 32.dp) / 6 // account for padding and 6 fields
+                    val boxSize = (maxWidth - 32.dp) / 6
                     val focusManager = LocalFocusManager.current
 
                     Row(
@@ -177,7 +182,7 @@ fun VerifyEmailScreen(
                                     .onKeyEvent { keyEvent ->
                                         if (keyEvent.type == KeyEventType.KeyUp && keyEvent.key == Key.Backspace) {
                                             if (char.isEmpty() && i > 0) {
-                                                focusRequesters[i - 1].requestFocus() // Move focus to the previous box
+                                                focusRequesters[i - 1].requestFocus()
                                             } else if (i == 0 && char.isNotEmpty()) {
                                                 verificationCode.value =
                                                     verificationCode.value.dropLast(1)
@@ -218,31 +223,24 @@ fun VerifyEmailScreen(
 
             Spacer(modifier = Modifier.height(24.dp))
 
-            // Verify email button
             Button(
                 onClick = {
                     viewModel.verifyEmail(email, verificationCode.value)
                 },
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 16.dp)
             ) {
-                Text("VERIFY EMAIL")
+                Text(stringResource(Res.string.verify_email_button))
             }
         }
     }
 
-    when (verifyState) {
+    when (val state = verifyState) {
         VerifyEmailScreenViewModel.VerifyScreenState.Idle -> Unit
-        VerifyEmailScreenViewModel.VerifyScreenState.Loading -> MinimalDialog(
-            "Loading",
-            true
-        )
-
+        VerifyEmailScreenViewModel.VerifyScreenState.Loading -> LoadingDialog()
         is VerifyEmailScreenViewModel.VerifyScreenState.Error -> {
-            val error = (verifyState as VerifyEmailScreenViewModel.VerifyScreenState.Error).error
             scope.launch {
-                val result = snackbarHostState.showSnackbar(error.apiErrors.first().message)
+                val result = snackbarHostState.showSnackbar(state.error.message)
                 if (result == SnackbarResult.Dismissed) {
                     viewModel.resetState()
                 }
@@ -250,9 +248,8 @@ fun VerifyEmailScreen(
         }
 
         is VerifyEmailScreenViewModel.VerifyScreenState.Success -> {
-            val message = (verifyState as VerifyEmailScreenViewModel.VerifyScreenState.Success).response.message
             scope.launch {
-                snackbarHostState.showSnackbar(message)
+                snackbarHostState.showSnackbar(state.response.message)
             }
             viewModel.resetState()
             onNavigateToHomeScreen()

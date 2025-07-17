@@ -56,6 +56,7 @@ kotlin {
             implementation(libs.material.adaptive)
             implementation(libs.material.windowSizeClass)
             implementation(libs.androidx.lifecycle.viewmodel)
+            implementation(libs.androidx.lifecycle.runtimeCompose)
             implementation(libs.androidx.navigation.compose)
             implementation(libs.coil.compose)
             implementation(libs.coil.network.ktor3)
@@ -137,4 +138,8 @@ buildkonfig {
             gradleLocalProperties(rootDir, providers).getProperty("API_URL"),
         )
     }
+}
+
+compose.resources {
+    packageOfResClass = "com.pawsaver.app.resources"
 }

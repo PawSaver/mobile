@@ -1,6 +1,7 @@
 package com.pawsaver.app.feature.login.ui
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -16,21 +17,16 @@ import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Phone
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -42,31 +38,27 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
-import com.pawsaver.app.core.ui.components.MinimalDialog
-import com.pawsaver.app.core.utils.DefaultSpacer
-import com.pawsaver.app.core.utils.Loading
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.pawsaver.app.core.ui.components.ThemedButton
+import com.pawsaver.app.core.ui.components.ThemedInputField
+import com.pawsaver.app.core.utils.LoadingDialog
 import com.pawsaver.app.core.utils.checkFieldErrors
-import com.pawsaver.app.core.utils.getStringBlocking
-import com.pawsaver.app.core.utils.inputFieldPaddings
-import com.pawsaver.app.core.utils.koinViewModel
-import com.pawsaver.app.core.utils.toErrorText
+import com.pawsaver.app.resources.Res
+import com.pawsaver.app.resources.back_arrow
+import com.pawsaver.app.resources.email
+import com.pawsaver.app.resources.first_name
+import com.pawsaver.app.resources.last_name
+import com.pawsaver.app.resources.password
+import com.pawsaver.app.resources.password_mismatch
+import com.pawsaver.app.resources.password_visibility
+import com.pawsaver.app.resources.phone
+import com.pawsaver.app.resources.sign_up
+import com.pawsaver.app.resources.signup_subtitle
+import com.pawsaver.app.resources.verify_password
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.runBlocking
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
-import pawsaver.composeapp.generated.resources.Res
-import pawsaver.composeapp.generated.resources.back_arrow
-import pawsaver.composeapp.generated.resources.email
-import pawsaver.composeapp.generated.resources.first_name
-import pawsaver.composeapp.generated.resources.last_name
-import pawsaver.composeapp.generated.resources.password
-import pawsaver.composeapp.generated.resources.password_mismatch
-import pawsaver.composeapp.generated.resources.password_visibility
-import pawsaver.composeapp.generated.resources.phone
-import pawsaver.composeapp.generated.resources.sign_up
-import pawsaver.composeapp.generated.resources.signup_subtitle
-import pawsaver.composeapp.generated.resources.signup_title
-import pawsaver.composeapp.generated.resources.verify_password
+import org.koin.compose.viewmodel.koinViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -75,8 +67,8 @@ fun UserSignUpScreen(
     onNavigateVerifyEmail: (email: String) -> Unit,
     viewModel: UserSignUpScreenViewModel = koinViewModel()
 ) {
-    val signUpState by viewModel.userSignUpState.collectAsState()
-    val scope = rememberCoroutineScope()
+    val signUpState by viewModel.userSignUpState.collectAsStateWithLifecycle()
+    val coroutineScope = rememberCoroutineScope()
     val snackbarHostState = remember { SnackbarHostState() }
     val firstName = remember { mutableStateOf("") }
     val firstNameError = remember { mutableStateOf("") }
@@ -122,69 +114,62 @@ fun UserSignUpScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
-                .padding(innerPadding),
-            horizontalAlignment = Alignment.CenterHorizontally
+                .padding(innerPadding)
+                .padding(horizontal = 16.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-
-            DefaultSpacer()
 
             Text(stringResource(Res.string.signup_subtitle))
 
-            OutlinedTextField(
+            ThemedInputField(
                 value = firstName.value,
                 onValueChange = { firstName.value = it },
-                modifier = Modifier.fillMaxWidth().inputFieldPaddings(),
-                label = { Text(stringResource(Res.string.first_name)) },
+                label = stringResource(Res.string.first_name),
                 leadingIcon = {
                     Icon(
                         Icons.Default.Person,
                         contentDescription = stringResource(Res.string.first_name)
                     )
                 },
-                singleLine = true,
                 isError = firstNameError.value.isNotBlank(),
-                supportingText = { firstNameError.value.toErrorText() },
+                supportingText = firstNameError.value,
             )
 
-            OutlinedTextField(
+            ThemedInputField(
                 value = lastName.value,
                 onValueChange = { lastName.value = it },
-                modifier = Modifier.fillMaxWidth().inputFieldPaddings(),
-                label = { Text(stringResource(Res.string.last_name)) },
+                label = stringResource(Res.string.last_name),
                 leadingIcon = {
                     Icon(
                         Icons.Default.Person,
                         contentDescription = stringResource(Res.string.last_name)
                     )
                 },
-                singleLine = true,
                 isError = lastNameError.value.isNotBlank(),
-                supportingText = { lastNameError.value.toErrorText() },
+                supportingText = lastNameError.value,
             )
 
-            OutlinedTextField(
+            ThemedInputField(
                 value = email.value,
                 onValueChange = { email.value = it },
-                modifier = Modifier.fillMaxWidth().inputFieldPaddings(),
-                label = { Text(stringResource(Res.string.email)) },
+                label = stringResource(Res.string.email),
                 leadingIcon = {
                     Icon(
                         Icons.Default.Email,
                         contentDescription = stringResource(Res.string.email)
                     )
                 },
-                singleLine = true,
                 isError = emailError.value.isNotBlank(),
-                supportingText = { emailError.value.toErrorText() },
+                supportingText = emailError.value,
             )
 
-            OutlinedTextField(
+            ThemedInputField(
                 value = "+${phone.value}",
                 onValueChange = { newInput ->
                     phone.value = newInput.filter { it.isDigit() }
                 },
-                modifier = Modifier.fillMaxWidth().inputFieldPaddings(),
-                label = { Text(stringResource(Res.string.phone)) },
+                label = stringResource(Res.string.phone),
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
                 leadingIcon = {
                     Icon(
@@ -192,28 +177,28 @@ fun UserSignUpScreen(
                         contentDescription = stringResource(Res.string.phone)
                     )
                 },
-                singleLine = true,
                 isError = phoneError.value.isNotBlank(),
-                supportingText = { phoneError.value.toErrorText() },
+                supportingText = phoneError.value,
             )
 
-            OutlinedTextField(
+            ThemedInputField(
                 value = password.value,
                 onValueChange = {
                     password.value = it
-                    if (verifyPasswordError.value == getStringBlocking(Res.string.password_mismatch)) {
-                        verifyPasswordError.value = ""
+                    coroutineScope.launch {
+                        if (verifyPasswordError.value == getString(Res.string.password_mismatch)) {
+                            verifyPasswordError.value = ""
+
+                        }
                     }
                 },
-                modifier = Modifier.fillMaxWidth().inputFieldPaddings(),
-                label = { Text(stringResource(Res.string.password)) },
+                label = stringResource(Res.string.password),
                 leadingIcon = {
                     Icon(
                         Icons.Default.Lock,
                         contentDescription = stringResource(Res.string.password)
                     )
                 },
-                singleLine = true,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
                 visualTransformation = if (showPassword) {
                     VisualTransformation.None
@@ -229,28 +214,28 @@ fun UserSignUpScreen(
                     )
                 },
                 isError = passwordError.value.isNotBlank(),
-                supportingText = { passwordError.value.toErrorText() },
+                supportingText = passwordError.value,
             )
 
-            OutlinedTextField(
+            ThemedInputField(
                 value = verifyPassword.value,
                 onValueChange = {
                     verifyPassword.value = it
-                    verifyPasswordError.value = if (password.value != it) {
-                        getStringBlocking(Res.string.password_mismatch)
-                    } else {
-                        ""
+                    coroutineScope.launch {
+                        verifyPasswordError.value = if (password.value != it) {
+                            getString(Res.string.password_mismatch)
+                        } else {
+                            ""
+                        }
                     }
                 },
-                modifier = Modifier.fillMaxWidth().inputFieldPaddings(),
-                label = { Text(stringResource(Res.string.verify_password)) },
+                label = stringResource(Res.string.verify_password),
                 leadingIcon = {
                     Icon(
                         Icons.Default.Lock,
                         contentDescription = stringResource(Res.string.password)
                     )
                 },
-                singleLine = true,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
                 visualTransformation = if (showVerifyPassword) {
                     VisualTransformation.None
@@ -266,36 +251,31 @@ fun UserSignUpScreen(
                     )
                 },
                 isError = verifyPasswordError.value.isNotBlank(),
-                supportingText = { verifyPasswordError.value.toErrorText() },
+                supportingText = verifyPasswordError.value,
             )
 
-            Button(
+            ThemedButton(
+                text = stringResource(Res.string.sign_up),
                 onClick = {
-                    if (verifyPasswordError.value.isBlank()) {
-                        viewModel.userSignUp(
-                            firstName.value,
-                            lastName.value,
-                            email.value,
-                            password.value,
-                            phone.value
-                        )
-                    }
+                    viewModel.userSignUp(
+                        firstName.value,
+                        lastName.value,
+                        email.value,
+                        password.value,
+                        phone.value
+                    )
                 },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(16.dp)
-            ) {
-                Text(stringResource(Res.string.sign_up))
-            }
+                enabled = firstName.value.isNotBlank() && lastName.value.isNotBlank()
+                        && email.value.isNotBlank() && phone.value.isNotBlank()
+                        && password.value.isNotBlank() && verifyPasswordError.value.isBlank()
+            )
         }
 
-        when (signUpState) {
+        when (val state = signUpState) {
             UserSignUpScreenViewModel.UserSignUpScreenState.Idle -> Unit
-            UserSignUpScreenViewModel.UserSignUpScreenState.Loading -> Loading()
+            UserSignUpScreenViewModel.UserSignUpScreenState.Loading -> LoadingDialog()
 
             is UserSignUpScreenViewModel.UserSignUpScreenState.Error -> {
-                val error =
-                    (signUpState as UserSignUpScreenViewModel.UserSignUpScreenState.Error).error
 
                 firstNameError.value = ""
                 lastNameError.value = ""
@@ -303,7 +283,7 @@ fun UserSignUpScreen(
                 phoneError.value = ""
                 passwordError.value = ""
 
-                error.checkFieldErrors(
+                state.error.checkFieldErrors(
                     mapOf(
                         "first_name" to firstNameError,
                         "last_name" to lastNameError,
@@ -312,7 +292,7 @@ fun UserSignUpScreen(
                         "password" to passwordError
                     )
                 ) { message ->
-                    scope.launch {
+                    coroutineScope.launch {
                         val result = snackbarHostState.showSnackbar(message)
                         if (result == SnackbarResult.Dismissed) {
                             viewModel.resetState()

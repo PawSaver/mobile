@@ -1,6 +1,5 @@
 package com.pawsaver.app.feature.main.ui
 
-import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import co.touchlab.kermit.Logger
@@ -8,11 +7,6 @@ import com.pawsaver.app.core.data.ApiData
 import com.pawsaver.app.core.data.CustomApiException
 import com.pawsaver.app.core.network.PawsaverApi
 import com.pawsaver.app.feature.main.data.AdoptionListingResponse
-import com.pawsaver.app.feature.main.data.AnimalType
-import com.pawsaver.app.feature.main.data.Gender
-import io.github.vinceglb.filekit.PlatformFile
-import io.github.vinceglb.filekit.name
-import io.github.vinceglb.filekit.readBytes
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update

@@ -5,10 +5,6 @@ import kotlinx.serialization.Serializable
 
 @Serializable
 sealed class ApiData<T> {
-    @Serializable
-    data class Request<T>(
-        val data: T
-    ) : ApiData<T>()
 
     @Serializable
     data class Response<T>(
@@ -39,4 +35,4 @@ sealed class ApiData<T> {
     }
 }
 
-class CustomApiException(val error: ApiData.Error) : Exception(error.apiErrors.first().message)
+class CustomApiException(val error: ApiData.Error) : Exception(error.message)

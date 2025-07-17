@@ -37,7 +37,7 @@ class ResetPasswordScreenViewModel(
                 resetCode, encodedPk
             )
                 .onSuccess { response ->
-                    Logger.d("Verified email successfully: ${response.data}")
+                    Logger.d("Reset password successfully: ${response.data}")
                     _resetPasswordState.update { ResetPasswordState.Success(response.data) }
                 }
                 .onFailure { e ->
@@ -52,7 +52,7 @@ class ResetPasswordScreenViewModel(
                             )
                         )
                     }
-                    Logger.e("Sign-up failed: $error", e)
+                    Logger.e("Reset password failed: $error", e)
                     _resetPasswordState.update { ResetPasswordState.Error(error) }
                 }
         }

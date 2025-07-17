@@ -1,0 +1,91 @@
+<resources>
+    <!-- App Name  -->
+    <string name="app_name">PawSaver</string>
+
+    <!-- General  -->
+    <string name="loading">Բեռնվում է</string>
+    <string name="email">Էլ․ փոստ</string>
+    <string name="password">Գաղտնաբառ</string>
+    <string name="password_visibility">Փոխել գաղտնաբառի տեսանելիությունը</string>
+    <string name="back_arrow">Վերադառնալ</string>
+    <string name="close">Փակել</string>
+    <string name="cancel">Չեղարկել</string>
+    <string name="apply">Կիրառել</string>
+
+    <!-- Sign In Screen  -->
+    <string name="welcome_title">Բարի գալուստ PawSaver</string>
+    <string name="welcome_subtitle">Շարունակելու համար մուտք գործեք</string>
+    <string name="remember_me">Հիշել ինձ՞</string>
+    <string name="forgot_password">Մոռացե՞լ եք գաղտնաբառը</string>
+    <string name="sign_in">Մուտք</string>
+    <string name="sign_up">Գրանցվել</string>
+    <string name="sign_up_shelter">Գրանցվել որպես կացարան</string>
+    <string name="guest">Շարունակել որպես հյուր</string>
+
+    <!-- Sign Up Screen  -->
+    <string name="signup_title">Գրանցում</string>
+    <string name="signup_subtitle">Խնդրում ենք մուտքագրել Ձեր տվյալները՝ հաշիվ ստեղծելու համար</string>
+    <string name="first_name">Անուն</string>
+    <string name="last_name">Ազգանուն</string>
+    <string name="phone">Հեռախոս</string>
+    <string name="verify_password">Հաստատել գաղտնաբառը</string>
+    <string name="password_mismatch">Գաղտնաբառերը չեն համընկնում</string>
+
+    <!-- Shelter Sign Up Screen  -->
+    <string name="shelter_signup_title">Գրանցվել որպես Կացարան</string>
+    <string name="shelter_signup_subtitle">Խնդրում ենք մուտքագրել Ձեր տվյալները՝ հաշիվ ստեղծելու համար</string>
+    <string name="shelter_name">Կացարանի անվանում</string>
+    <string name="shelter_number">Հեռախոս</string>
+
+    <!-- Forgot Password Screen  -->
+    <string name="forgot_password_title">Մոռացված Գաղտնաբառ</string>
+    <string name="forgot_password_subtitle">Մուտքագրեք ձեր էլ․ փոստը՝ գաղտնաբառը վերականգնելու համար</string>
+    <string name="get_reset_code_button">Ստանալ վերականգնման կոդ</string>
+
+    <!-- Reset Password Screen  -->
+    <string name="reset_password_title">Վերականգնել Գաղտնաբառը</string>
+    <string name="reset_password_subtitle">Մուտքագրեք ձեր էլ․ փոստին ուղարկված կոդը</string>
+    <string name="verify_email">Հաստատել էլ․ փոստը</string>
+
+    <!-- New Password Screen  -->
+    <string name="new_password_title">Նոր Գաղտնաբառ</string>
+    <string name="new_password_subtitle">Մուտքագրեք ձեր նոր գաղտնաբառը</string>
+    <string name="set_new_password">Սահմանել նոր գաղտնաբառ</string>
+
+    <!-- Home Screen  -->
+    <string name="search">Որոնում</string>
+    <string name="search_icon">Որոնման պատկերակ</string>
+    <string name="clear_search">Մաքրել որոնումը</string>
+    <string name="type">Տեսակ%1$s</string>
+    <string name="type_title">Ընտրեք կենդանու տեսակը</string>
+    <string-array name="types">
+        <item>Շուն</item>
+        <item>Կատու</item>
+        <item>Թութակ</item>
+        <item>Կրիա</item>
+        <item>Նապաստակ</item>
+        <item>Ձուկ</item>
+        <item>Ճնճղուկ</item>
+        <item>Այլ</item>
+    </string-array>
+    <string name="breed">Ձեւը%1$s</string>
+    <string name="breed_hint">Ձեւ</string>
+    <string name="breed_title">Ընտրեք Ձևը</string>
+    <string name="gender">Սեռ%1$s</string>
+    <string name="gender_title">Ընտրեք սեռը</string>
+    <string-array name="genders">
+        <item>Արական</item>
+        <item>Իգական</item>
+    </string-array>
+    <string name="weight">Քաշը՝ %1$d - %2$d կգ</string>
+    <string name="weight_title">Ընտրեք քաշի միջակայքը (կգ)</string>
+    <string name="weight_selected">Ընտրված է՝ %1$d - %2$d կգ</string>
+    <string name="age">Տարիք՝ %1$d - %2$d տ.</string>
+    <string name="age_title">Ընտրեք տարիքի միջակայքը (տարիներ)</string>
+    <string name="age_selected">Ընտրված է՝ %1$d - %2$d տարի</string>
+    <string name="no_pets_filter">Ձեր որոնման չափանիշներով կենդանիներ չեն գտնվել։ Փորձեք փոխել զտիչները։</string>
+    <string name="no_pets">Ներկայումս կենդանիներ չկան որդեգրման համար։</string>
+
+    <!-- Lost Screen  -->
+    <string name="no_lost_pets">Կորած կենդանիներ գրանցված չեն ☺️</string>
+</resources>

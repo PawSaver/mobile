@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -27,7 +26,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.pawsaver.app.core.ui.components.ThemedButton
 import com.pawsaver.app.feature.main.ui.components.LocationMapPicker
+import com.pawsaver.app.resources.Res
+import com.pawsaver.app.resources.back_arrow
+import com.pawsaver.app.resources.cancel
+import com.pawsaver.app.resources.location_picker_done
+import com.pawsaver.app.resources.location_picker_title
+import org.jetbrains.compose.resources.stringResource
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -43,12 +49,12 @@ fun LocationPickerScreen(
         modifier = Modifier.fillMaxSize(),
         topBar = {
             TopAppBar(
-                title = { Text("Select Location") },
+                title = { Text(stringResource(Res.string.location_picker_title)) },
                 navigationIcon = {
                     IconButton(onClick = onNavigateBack) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "Back",
+                            contentDescription = stringResource(Res.string.back_arrow),
                             tint = MaterialTheme.colorScheme.onPrimary
                         )
                     }
@@ -86,15 +92,12 @@ fun LocationPickerScreen(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 TextButton(onClick = onNavigateBack) {
-                    Text("Cancel")
+                    Text(stringResource(Res.string.cancel))
                 }
-                Button(
-                    onClick = {
-                        onLocationSelected(latitude, longitude)
-                    }
-                ) {
-                    Text("Done")
-                }
+                ThemedButton(
+                    text = stringResource(Res.string.location_picker_done),
+                    onClick = { onLocationSelected(latitude, longitude) }
+                )
             }
         }
     }

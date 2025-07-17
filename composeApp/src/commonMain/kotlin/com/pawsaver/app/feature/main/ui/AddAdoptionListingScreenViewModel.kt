@@ -9,9 +9,7 @@ import com.pawsaver.app.core.network.PawsaverApi
 import com.pawsaver.app.feature.main.data.AnimalType
 import com.pawsaver.app.feature.main.data.Gender
 import io.github.vinceglb.filekit.PlatformFile
-import io.github.vinceglb.filekit.extension
 import io.github.vinceglb.filekit.name
-import io.github.vinceglb.filekit.path
 import io.github.vinceglb.filekit.readBytes
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -26,20 +24,16 @@ class AddAdoptionListingScreenViewModel(
         MutableStateFlow(AddAdoptionListingScreenState.Idle)
     val addAdoptionListingScreenState = _addAdoptionListingScreenState.asStateFlow()
 
-    private val _breeds: MutableStateFlow<List<String>> = MutableStateFlow(emptyList())
-    val breeds = _breeds.asStateFlow()
-
-    private val _isFetchingBreeds: MutableStateFlow<Boolean> = MutableStateFlow(false)
-    val isFetchingBreeds = _isFetchingBreeds.asStateFlow()
-
-    private val _breedFetchError: MutableStateFlow<String?> = MutableStateFlow(null)
-    val breedFetchError = _breedFetchError.asStateFlow()
-
     sealed class AddAdoptionListingScreenState {
         data object Idle : AddAdoptionListingScreenState()
         data object Loading : AddAdoptionListingScreenState()
         data class Error(val error: ApiData.Error) : AddAdoptionListingScreenState()
         data class Success(val response: Any) : AddAdoptionListingScreenState()
+        data class SuccessBreeds(val breeds: List<String>) : AddAdoptionListingScreenState()
+    }
+
+    init {
+        getSpecies(AnimalType.DOG)
     }
 
     fun addAdoptionListing(
@@ -68,7 +62,11 @@ class AddAdoptionListingScreenViewModel(
                 isVaccinated
             )
                 .onSuccess { response ->
-                    _addAdoptionListingScreenState.update { AddAdoptionListingScreenState.Success(response.data) }
+                    _addAdoptionListingScreenState.update {
+                        AddAdoptionListingScreenState.Success(
+                            response.data
+                        )
+                    }
                 }
                 .onFailure { e ->
                     val error = when (e) {
@@ -83,33 +81,49 @@ class AddAdoptionListingScreenViewModel(
                         )
                     }
                     Logger.e("Listing get failed: $error", e)
-                    _addAdoptionListingScreenState.update { AddAdoptionListingScreenState.Error(error) }
+                    _addAdoptionListingScreenState.update {
+                        AddAdoptionListingScreenState.Error(
+                            error
+                        )
+                    }
                 }
         }
     }
 
     fun getSpecies(type: AnimalType) {
         viewModelScope.launch {
-            _isFetchingBreeds.update { true }
-            _breedFetchError.update { null }
-            try {
-                val response = pawsaverApi.species(type.getSerialName())
-                val fetchedBreeds = response.getOrThrow().data
-                _breeds.update { fetchedBreeds }
-            } catch (e: Exception) {
-                val errorMessage = e.message ?: "Failed to fetch breeds"
-                _breedFetchError.update { errorMessage }
-                Logger.e("Species fetch failed: $errorMessage", e)
-            } finally {
-                _isFetchingBreeds.update { false }
-            }
+            _addAdoptionListingScreenState.update { AddAdoptionListingScreenState.Loading }
+            pawsaverApi.species(type.getSerialName())
+                .onSuccess { response ->
+                    _addAdoptionListingScreenState.update {
+                        AddAdoptionListingScreenState.SuccessBreeds(
+                            response.data
+                        )
+                    }
+                }
+                .onFailure { e ->
+                    val error = when (e) {
+                        is CustomApiException -> e.error
+                        else -> ApiData.Error(
+                            _apiErrors = listOf(
+                                ApiData.Error.ApiError(
+                                    identifier = "unknown",
+                                    message = e.message ?: ""
+                                )
+                            )
+                        )
+                    }
+                    Logger.e("Species fetch failed: $error", e)
+                    _addAdoptionListingScreenState.update {
+                        AddAdoptionListingScreenState.Error(
+                            error
+                        )
+                    }
+                }
         }
     }
 
     fun resetState() {
         _addAdoptionListingScreenState.update { AddAdoptionListingScreenState.Idle }
-        _breeds.update { emptyList() }
-        _isFetchingBreeds.update { false }
-        _breedFetchError.update { null }
     }
 }

@@ -38,7 +38,7 @@ class NewPasswordScreenViewModel(
                 newPassword, encodedPk, resetToken
             )
                 .onSuccess { response ->
-                    Logger.d("Sign-up successful: ${response.data}")
+                    Logger.d("New password succeeded: ${response.data}")
                     _newPasswordState.update { NewPasswordScreenState.Success(response.data) }
                 }
                 .onFailure { e ->
@@ -53,7 +53,7 @@ class NewPasswordScreenViewModel(
                             )
                         )
                     }
-                    Logger.e("Sign-up failed: $error", e)
+                    Logger.e("New password failed: $error", e)
                     _newPasswordState.update { NewPasswordScreenState.Error(error) }
                 }
         }

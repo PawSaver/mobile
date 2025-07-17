@@ -115,7 +115,7 @@ fun ImagePicker(
                         .fillMaxSize()
                         .clip(RoundedCornerShape(12.dp))
                         .border(
-                            width = 2.dp,
+                            width = 1.dp,
                             color = MaterialTheme.colorScheme.outline,
                             shape = RoundedCornerShape(12.dp)
                         )

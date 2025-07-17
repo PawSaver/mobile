@@ -84,14 +84,14 @@ private val darkScheme = darkColorScheme(
 
 
 @Composable
-fun AppTheme(
+fun PawSaverTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     content: @Composable () -> Unit
 ) {
-//    val colors = if (!darkTheme) lightScheme else darkScheme
-    val colors = lightScheme
+    val colors = if (!darkTheme) lightScheme else darkScheme
     MaterialTheme(
         colorScheme = colors,
+        typography = AppTypography(),
         content = content,
     )
 }

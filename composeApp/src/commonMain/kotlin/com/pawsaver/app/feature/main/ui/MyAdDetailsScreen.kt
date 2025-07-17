@@ -13,7 +13,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Bookmark
 import androidx.compose.material.icons.filled.BookmarkRemove
-import androidx.compose.material.icons.outlined.Bookmark
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
@@ -28,7 +27,6 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -37,11 +35,18 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import com.pawsaver.app.core.ui.components.MinimalDialog
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.pawsaver.app.core.ui.components.ThemedDialog
 import com.pawsaver.app.core.utils.Loading
-import com.pawsaver.app.core.utils.koinViewModel
 import com.pawsaver.app.feature.main.ui.components.PetDetailsSection
 import com.pawsaver.app.feature.main.ui.components.PetImage
+import com.pawsaver.app.resources.Res
+import com.pawsaver.app.resources.adoption_details_add_bookmark
+import com.pawsaver.app.resources.adoption_details_remove_bookmark
+import com.pawsaver.app.resources.back_arrow
+import com.pawsaver.app.resources.my_ad_details_title
+import org.jetbrains.compose.resources.stringResource
+import org.koin.compose.viewmodel.koinViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -50,8 +55,8 @@ fun MyAdDetailsScreen(
     onNavigateBack: () -> Unit,
     viewModel: AdoptionDetailsScreenViewModel = koinViewModel(),
 ) {
-    val adoptionDetailsScreenState by viewModel.adoptionDetailsScreenState.collectAsState()
-    val bookmarkState by viewModel.bookmarkState.collectAsState()
+    val adoptionDetailsScreenState by viewModel.adoptionDetailsScreenState.collectAsStateWithLifecycle()
+    val bookmarkState by viewModel.bookmarkState.collectAsStateWithLifecycle()
     var bookmarked by remember { mutableStateOf(false) }
 
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
@@ -63,7 +68,7 @@ fun MyAdDetailsScreen(
     }
 
     if (bookmarkState.isNotEmpty()) {
-        MinimalDialog(bookmarkState) {
+        ThemedDialog(bookmarkState) {
             viewModel.resetBookmarkState()
         }
     }
@@ -72,12 +77,12 @@ fun MyAdDetailsScreen(
         modifier = Modifier.fillMaxSize(),
         topBar = {
             TopAppBar(
-                title = { Text("Pet Details") },
+                title = { Text(stringResource(Res.string.my_ad_details_title)) },
                 navigationIcon = {
                     IconButton(onClick = onNavigateBack) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "Back",
+                            contentDescription = stringResource(Res.string.back_arrow),
                             tint = MaterialTheme.colorScheme.onPrimary,
                         )
                     }
@@ -90,7 +95,7 @@ fun MyAdDetailsScreen(
                         }) {
                             Icon(
                                 imageVector = Icons.Filled.BookmarkRemove,
-                                contentDescription = "Favorite",
+                                contentDescription = stringResource(Res.string.adoption_details_remove_bookmark),
                                 tint = MaterialTheme.colorScheme.onPrimary,
                             )
                         }
@@ -101,7 +106,7 @@ fun MyAdDetailsScreen(
                         }) {
                             Icon(
                                 imageVector = Icons.Filled.Bookmark,
-                                contentDescription = "Favorite",
+                                contentDescription = stringResource(Res.string.adoption_details_add_bookmark),
                                 tint = MaterialTheme.colorScheme.onPrimary,
                             )
                         }
@@ -115,18 +120,16 @@ fun MyAdDetailsScreen(
             )
         },
     ) { paddingValues ->
-        when (adoptionDetailsScreenState) {
+        when (val state = adoptionDetailsScreenState) {
             AdoptionDetailsScreenViewModel.AdoptionDetailsScreenState.Idle -> Unit
             AdoptionDetailsScreenViewModel.AdoptionDetailsScreenState.Loading -> Loading()
             is AdoptionDetailsScreenViewModel.AdoptionDetailsScreenState.Error -> {
-                val error =
-                    (adoptionDetailsScreenState as AdoptionDetailsScreenViewModel.AdoptionDetailsScreenState.Error).error.message
-                MinimalDialog(error)
+                val error = state.error.message
+                ThemedDialog(error)
             }
 
             is AdoptionDetailsScreenViewModel.AdoptionDetailsScreenState.Success -> {
-                val pet =
-                    (adoptionDetailsScreenState as AdoptionDetailsScreenViewModel.AdoptionDetailsScreenState.Success).response
+                val pet = state.response
                 bookmarked = pet.isBookmarked
                 Column(
                     modifier =

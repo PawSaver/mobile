@@ -16,9 +16,7 @@ data class UserSignUpBody(
 
 @Serializable
 data class UserSignUpResponse(
-    @SerialName("first_name")
-    val firstName: String,
-    @SerialName("last_name")
-    val lastName: String,
-    val email: String,
+    val message: String,
+    @SerialName("user_id")
+    val userId: Int,
 )
