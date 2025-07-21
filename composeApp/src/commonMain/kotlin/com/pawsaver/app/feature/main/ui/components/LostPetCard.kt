@@ -42,7 +42,7 @@ fun LostPetCard(
         shape = RoundedCornerShape(12.dp),
         elevation = CardDefaults.cardElevation(defaultElevation = 4.dp),
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh // Use a themed surface color for the card background
+            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh
         )
     ) {
         Column(
@@ -50,62 +50,56 @@ fun LostPetCard(
                 .fillMaxWidth()
                 .padding(12.dp)
         ) {
-            // Image
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(180.dp) // Fixed height for consistency
+                    .height(180.dp)
                     .clip(RoundedCornerShape(8.dp))
                     .background(MaterialTheme.colorScheme.surfaceContainerHighest) // Themed placeholder background
             ) {
                 AsyncImage(
-                    model = listing.photoUrl, // Placeholder
+                    model = listing.photoUrl,
                     contentDescription = "${listing.name} image",
                     modifier = Modifier
                         .fillMaxSize()
                         .clip(RoundedCornerShape(8.dp)),
                     contentScale = ContentScale.Crop,
-                    placeholder = painterResource(Res.drawable.compose_multiplatform), // Fallback
-                    error = painterResource(Res.drawable.compose_multiplatform) // Fallback
+                    placeholder = painterResource(Res.drawable.compose_multiplatform),
+                    error = painterResource(Res.drawable.compose_multiplatform)
                 )
             }
 
-            // Text Details
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(top = 8.dp), // Padding between image and text
-                verticalArrangement = Arrangement.spacedBy(4.dp) // Spacing between text elements
+                    .padding(top = 8.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp)
             ) {
-                // Name
                 Text(
                     text = listing.name,
-                    style = MaterialTheme.typography.titleMedium, // Using Material Theme typography
-                    color = MaterialTheme.colorScheme.onSurface // Themed text color
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.onSurface
                 )
 
-                // Breed and Type
                 Text(
                     text = "${listing.breed} (${listing.type})",
-                    style = MaterialTheme.typography.bodyMedium, // Using Material Theme typography
-                    color = MaterialTheme.colorScheme.onSurfaceVariant // Themed text color
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
 
                 listing.distance?.let {
-                    // Distance
                     Text(
                         text = "Distance: $it",
-                        style = MaterialTheme.typography.bodySmall, // Using Material Theme typography
-                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f) // Themed text color with transparency
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f)
                     )
                 }
 
                 listing.lastSeenDate?.let {
-                    // Last Seen Date
                     Text(
                         text = "Last Seen: $it",
-                        style = MaterialTheme.typography.bodySmall, // Using Material Theme typography
-                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f) // Themed text color with transparency
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f)
                     )
                 }
             }
