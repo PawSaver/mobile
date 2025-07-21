@@ -18,7 +18,7 @@ sealed class ApiData<T> {
     ) : ApiData<Nothing>() {
         @Serializable
         data class ApiError(
-            val identifier: String,
+            val identifier: String?,
             val message: String
         )
 

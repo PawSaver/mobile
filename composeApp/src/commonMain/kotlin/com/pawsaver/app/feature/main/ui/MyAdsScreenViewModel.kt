@@ -24,13 +24,9 @@ class MyAdsScreenViewModel(
 
         data object Loading : MyAdsScreenState()
 
-        data class Error(
-            val error: ApiData.Error,
-        ) : MyAdsScreenState()
+        data class Error(val error: ApiData.Error, ) : MyAdsScreenState()
 
-        data class Success(
-            val response: AdoptionListingsResponse,
-        ) : MyAdsScreenState()
+        data class Success(val response: AdoptionListingsResponse) : MyAdsScreenState()
     }
 
     init {

@@ -184,7 +184,7 @@ fun HomeScreen(
                     maxAge = if (ageRange.start == 0f && ageRange.endInclusive == 20f) null else ageRange.endInclusive.toInt(),
                     minWeight = if (weightRange.start == 0f && weightRange.endInclusive == 100f) null else weightRange.start,
                     maxWeight = if (weightRange.start == 0f && weightRange.endInclusive == 100f) null else weightRange.endInclusive,
-                    search = if (searchQuery.isBlank()) null else searchQuery,
+                    search = searchQuery.ifBlank { null },
                     isVaccinated = isVaccinated // Pass the vaccination filter
                 )
             }
