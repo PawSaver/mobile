@@ -1,0 +1,22 @@
+<resources>
+    <string name="lost_empty_title">Կորած կենդանիներ չկան</string>
+    <string name="lost_empty_subtitle">Այս պահին ձեր տարածքում կորած կենդանիների մասին հաղորդումներ չկան։</string>
+    <string name="lost_details_title">Կորած կենդանու մանրամասներ</string>
+    <string name="lost_last_seen_location">Վերջին տեսած վայրը</string>
+    <string name="lost_contact_owner">Կապվել տիրոջ հետ</string>
+    <string name="lost_contact_title">Տիրոջ կապի տվյալներ</string>
+    <string name="lost_add_title">Հաղորդել կորած կենդանու մասին</string>
+    <string name="lost_field_name">Անուն</string>
+    <string name="lost_field_type">Տեսակ</string>
+    <string name="lost_field_breed">Ցեղատեսակ</string>
+    <string name="lost_field_gender">Սեռ</string>
+    <string name="lost_field_birth_date">Ծննդյան ամսաթիվ (ՏՏՏՏ-ԱԱ-ՕՕ)</string>
+    <string name="lost_field_last_seen_date">Վերջին տեսած ամսաթիվը (ՏՏՏՏ-ԱԱ-ՕՕ)</string>
+    <string name="lost_field_weight">Քաշ (կգ)</string>
+    <string name="lost_field_description">Նկարագրություն</string>
+    <string name="lost_field_location">Վերջին տեսած վայրը</string>
+    <string name="lost_select_location">Ընտրել կետը քարտեզի վրա</string>
+    <string name="lost_publish">Հրապարակել հաղորդումը</string>
+    <string name="lost_picker_title">Ընտրել գտնվելու վայրը</string>
+    <string name="lost_picker_confirm">Օգտագործել այս կետը</string>
+</resources>

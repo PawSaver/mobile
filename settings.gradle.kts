@@ -28,4 +28,16 @@ dependencyResolutionManagement {
     }
 }
 
+include(":androidApp")
 include(":composeApp")
+
+include(":core:common")
+include(":core:data")
+include(":core:network")
+include(":core:ui")
+
+include(":feature:auth")
+include(":feature:adoption")
+include(":feature:lost")
+include(":feature:profile")
+include(":feature:main")

@@ -1,0 +1,18 @@
+<resources>
+    <string name="profile_guest_title">Sign in to PawSaver</string>
+    <string name="profile_guest_subtitle">Save favorite pets, post listings, and manage your ads in one place.</string>
+    <string name="profile_guest_cta">Sign in or create account</string>
+    <string name="profile_section_account">My Account</string>
+    <string name="profile_section_preferences">Session</string>
+    <string name="profile_my_ads">My ads</string>
+    <string name="profile_bookmarks">Saved pets</string>
+    <string name="profile_sign_out">Sign out</string>
+    <string name="profile_sign_out_title">Sign out?</string>
+    <string name="profile_sign_out_message">You will need to sign in again to save pets or manage your listings.</string>
+    <string name="profile_my_ads_title">My Ads</string>
+    <string name="profile_my_ads_empty_title">No listings posted</string>
+    <string name="profile_my_ads_empty_subtitle">Adoption listings you publish will appear here.</string>
+    <string name="profile_bookmarks_title">Saved Pets</string>
+    <string name="profile_bookmarks_empty_title">No saved pets yet</string>
+    <string name="profile_bookmarks_empty_subtitle">Tap the bookmark icon on any pet to keep track of them here.</string>
+</resources>

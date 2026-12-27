@@ -1,0 +1,7 @@
+<resources>
+    <string name="main_tab_adopt">Որդեգրում</string>
+    <string name="main_tab_lost">Կորած</string>
+    <string name="main_tab_profile">Պրոֆիլ</string>
+    <string name="main_fab_add_pet">Ավելացնել</string>
+    <string name="main_fab_report_pet">Հաղորդել</string>
+</resources>

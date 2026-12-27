@@ -1,0 +1,20 @@
+---
+description: PawSaver strict architecture, component reuse, design token, comment, security, and verification guardrails
+globs:
+alwaysApply: true
+---
+
+Read and strictly follow `AGENTS.md` at the repository root.
+
+Non-negotiable rules:
+1. Never violate the fail-closed Gradle module dependency allowlist in `gradle/guardrails.gradle.kts`.
+2. Keep `feature/*/domain` pure and `feature/*/ui` free of `data.repository`/`data.usecases`/`network`/`io.ktor`/`koinInject`/`koinViewModel`.
+3. Reuse `:core:ui` `App*` wrappers in `feature/*/ui/` — never import raw Material3 `Button`, `OutlinedButton`, `TextButton`, `OutlinedTextField`, `TextField`, `AlertDialog`, or `Scaffold`.
+4. Declare every feature `*UseCase`, `*UseCaseImpl`, `*Repository`, `*RepositoryImpl`, `*ViewModel`, and `*Screen*` composable `internal`. ViewModels extend `BaseViewModel` with nested `Event`, `ViewState`, and `Action`.
+5. Every `composable<...>` route in `*NavHost.kt` must render its view via `AppScreen(...)` and inject its ViewModel via `koinViewModel<...>()`. Screens accept `viewState`, never a `ViewModel`.
+6. Never cross-import sibling features (`auth`, `adoption`, `lost`, `profile`); `:feature:main` must never import `:feature:auth`.
+7. No comments or single one-line `//` comments only — never write multi-line `/* ... */` / KDoc blocks or consecutive `//` comment walls.
+8. Always use design tokens from `core/ui/.../theme/Dimens.kt` (`AppSpacing`, `AppLayout`, `AppIconSize`, `AppMotion`) and `MaterialTheme.colorScheme.*`. No new magic numbers or hardcoded `Color(0x...)`.
+9. Keep `composeResources/values/strings.xml` and `values-hy/strings.xml` in exact key parity. Declare dependency versions only in `gradle/libs.versions.toml`.
+10. Never commit secrets, add `@Suppress` guardrail bypasses, modify protected guardrail files, or run `detektBaseline` / `--no-verify` / `git push --force`.
+11. Always run `./gradlew guardrailsCheck` before declaring code changes complete.

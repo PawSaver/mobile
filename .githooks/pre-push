@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+echo "[pre-push] Running full PawSaver lint & guardrails suite..."
+if ! ./gradlew guardrailsCheck --quiet; then
+  echo "" >&2
+  echo "============================================================" >&2
+  echo "PUSH BLOCKED: Linter or architecture guardrails failed." >&2
+  echo "Run './gradlew guardrailsCheck' and fix every violation." >&2
+  echo "Do NOT use --no-verify." >&2
+  echo "============================================================" >&2
+  exit 1
+fi

@@ -1,0 +1,37 @@
+<resources>
+    <string name="auth_welcome_title">PawSaver</string>
+    <string name="auth_welcome_subtitle">Adopt a companion or help bring a lost pet home.</string>
+    <string name="auth_email">Email</string>
+    <string name="auth_password">Password</string>
+    <string name="auth_remember_me">Keep me signed in</string>
+    <string name="auth_forgot_password">Forgot password?</string>
+    <string name="auth_sign_in">Sign in</string>
+    <string name="auth_create_account">Create account</string>
+    <string name="auth_register_shelter">Register a shelter</string>
+    <string name="auth_continue_guest">Browse as guest</string>
+    <string name="auth_signup_title">Create Account</string>
+    <string name="auth_signup_subtitle">Add your details to adopt, bookmark, and post listings.</string>
+    <string name="auth_first_name">First name</string>
+    <string name="auth_last_name">Last name</string>
+    <string name="auth_phone">Phone</string>
+    <string name="auth_verify_password">Confirm password</string>
+    <string name="auth_password_mismatch">Passwords do not match.</string>
+    <string name="auth_shelter_title">Register Shelter</string>
+    <string name="auth_shelter_subtitle">Create a shelter account to publish adoption listings.</string>
+    <string name="auth_shelter_name">Shelter name</string>
+    <string name="auth_shelter_reg_number">Registration number</string>
+    <string name="auth_forgot_title">Reset Password</string>
+    <string name="auth_forgot_subtitle">Enter the email tied to your account to receive a reset code.</string>
+    <string name="auth_get_reset_code">Send reset code</string>
+    <string name="auth_reset_title">Verify Code</string>
+    <string name="auth_reset_subtitle">Enter the 6-digit code sent to your email.</string>
+    <string name="auth_code">Verification code</string>
+    <string name="auth_verify_code">Verify code</string>
+    <string name="auth_new_password_title">New Password</string>
+    <string name="auth_new_password_subtitle">Choose a new password for your account.</string>
+    <string name="auth_save_password">Save password</string>
+    <string name="auth_verify_email_title">Verify Email</string>
+    <string name="auth_verify_email_heading">Check your inbox</string>
+    <string name="auth_verify_email_subtitle">Enter the 6-digit code sent to %1$s.</string>
+    <string name="auth_verify_email_action">Verify email</string>
+</resources>

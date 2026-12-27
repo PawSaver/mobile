@@ -1,0 +1,7 @@
+<resources>
+    <string name="main_tab_adopt">Adopt</string>
+    <string name="main_tab_lost">Lost</string>
+    <string name="main_tab_profile">Profile</string>
+    <string name="main_fab_add_pet">Add pet</string>
+    <string name="main_fab_report_pet">Report pet</string>
+</resources>

@@ -1,0 +1,37 @@
+<resources>
+    <string name="auth_welcome_title">PawSaver</string>
+    <string name="auth_welcome_subtitle">Որդեգրեք ընկեր կամ օգնեք կորած կենդանուն վերադառնալ տուն։</string>
+    <string name="auth_email">Էլ․ հասցե</string>
+    <string name="auth_password">Գաղտնաբառ</string>
+    <string name="auth_remember_me">Մնալ մուտք գործած</string>
+    <string name="auth_forgot_password">Մոռացե՞լ եք գաղտնաբառը</string>
+    <string name="auth_sign_in">Մուտք</string>
+    <string name="auth_create_account">Ստեղծել հաշիվ</string>
+    <string name="auth_register_shelter">Գրանցել ապաստարան</string>
+    <string name="auth_continue_guest">Դիտել որպես հյուր</string>
+    <string name="auth_signup_title">Ստեղծել հաշիվ</string>
+    <string name="auth_signup_subtitle">Լրացրեք տվյալները՝ որդեգրելու, պահպանելու և հայտարարություն տեղադրելու համար։</string>
+    <string name="auth_first_name">Անուն</string>
+    <string name="auth_last_name">Ազգանուն</string>
+    <string name="auth_phone">Հեռախոսահամար</string>
+    <string name="auth_verify_password">Հաստատել գաղտնաբառը</string>
+    <string name="auth_password_mismatch">Գաղտնաբառերը չեն համընկնում։</string>
+    <string name="auth_shelter_title">Գրանցել ապաստարան</string>
+    <string name="auth_shelter_subtitle">Ստեղծեք ապաստարանի հաշիվ՝ հայտարարություններ հրապարակելու համար։</string>
+    <string name="auth_shelter_name">Ապաստարանի անունը</string>
+    <string name="auth_shelter_reg_number">Գրանցման համար</string>
+    <string name="auth_forgot_title">Վերականգնել գաղտնաբառը</string>
+    <string name="auth_forgot_subtitle">Մուտքագրեք ձեր էլ․ հասցեն՝ վերականգնման կոդ ստանալու համար։</string>
+    <string name="auth_get_reset_code">Ուղարկել կոդը</string>
+    <string name="auth_reset_title">Հաստատել կոդը</string>
+    <string name="auth_reset_subtitle">Մուտքագրեք ձեր էլ․ հասցեին ուղարկված 6-նիշանոց կոդը։</string>
+    <string name="auth_code">Հաստատման կոդ</string>
+    <string name="auth_verify_code">Հաստատել կոդը</string>
+    <string name="auth_new_password_title">Նոր գաղտնաբառ</string>
+    <string name="auth_new_password_subtitle">Ընտրեք նոր գաղտնաբառ ձեր հաշվի համար։</string>
+    <string name="auth_save_password">Պահպանել գաղտնաբառը</string>
+    <string name="auth_verify_email_title">Հաստատել էլ․ հասցեն</string>
+    <string name="auth_verify_email_heading">Ստուգեք ձեր էլ․ փոստը</string>
+    <string name="auth_verify_email_subtitle">Մուտքագրեք %1$s հասցեին ուղարկված 6-նիշանոց կոդը։</string>
+    <string name="auth_verify_email_action">Հաստատել էլ․ հասցեն</string>
+</resources>

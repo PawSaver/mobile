@@ -1,0 +1,23 @@
+{
+  "pawsaver-guardrails": {
+    "PreToolUse": [
+      {
+        "matcher": ".*(write|edit|replace|command).*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "./hooks/guardrails-pretool.sh",
+            "timeout": 90
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "type": "command",
+        "command": "./hooks/guardrails-stop.sh",
+        "timeout": 60
+      }
+    ]
+  }
+}

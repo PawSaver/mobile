@@ -1,0 +1,36 @@
+<resources>
+    <string name="adopt_search">Search pets or breeds</string>
+    <string name="adopt_clear_search">Clear search</string>
+    <string name="adopt_filter_type">Type</string>
+    <string name="adopt_filter_type_value">Type: %1$s</string>
+    <string name="adopt_filter_type_title">Select animal type</string>
+    <string name="adopt_filter_gender">Gender</string>
+    <string name="adopt_filter_gender_value">Gender: %1$s</string>
+    <string name="adopt_filter_gender_title">Select gender</string>
+    <string name="adopt_filter_weight">Weight: %1$d - %2$d kg</string>
+    <string name="adopt_filter_weight_title">Weight range (kg)</string>
+    <string name="adopt_filter_age">Age: %1$d - %2$d yrs</string>
+    <string name="adopt_filter_age_title">Age range (years)</string>
+    <string name="adopt_filter_clear">Clear filters</string>
+    <string name="adopt_empty_title">No pets available yet</string>
+    <string name="adopt_empty_subtitle">New companions are added regularly. Check back soon.</string>
+    <string name="adopt_empty_filter_title">No matching pets</string>
+    <string name="adopt_empty_filter_subtitle">Try widening your search or clearing active filters.</string>
+    <string name="adopt_details_title">Pet Details</string>
+    <string name="adopt_cta">Adopt %1$s</string>
+    <string name="adopt_contact_title">Contact Info</string>
+    <string name="adopt_bookmark_add">Save pet</string>
+    <string name="adopt_bookmark_remove">Remove bookmark</string>
+    <string name="adopt_bookmark_saved">Saved to your bookmarks</string>
+    <string name="adopt_bookmark_removed">Removed from bookmarks</string>
+    <string name="adopt_add_title">Add Adoption Listing</string>
+    <string name="adopt_field_name">Name</string>
+    <string name="adopt_field_type">Type</string>
+    <string name="adopt_field_breed">Breed</string>
+    <string name="adopt_field_gender">Gender</string>
+    <string name="adopt_field_birth_date">Birth date (YYYY-MM-DD)</string>
+    <string name="adopt_field_weight">Weight (kg)</string>
+    <string name="adopt_field_description">Description</string>
+    <string name="adopt_publish">Publish listing</string>
+    <string name="adopt_published">Listing published successfully.</string>
+</resources>

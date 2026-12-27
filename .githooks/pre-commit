@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+echo "[pre-commit] Checking staged diff for secrets and guardrail bypasses..."
+
+ADDED_LINES=$(git diff --cached -U0 -- \
+  ':!gradle/guardrails.gradle.kts' \
+  ':!.agents/*' \
+  ':!.claude/*' \
+  ':!.githooks/*' \
+  ':!AGENTS.md' \
+  ':!CLAUDE.md' \
+  ':!GEMINI.md' \
+  ':!.cursor/*' \
+  ':!.github/copilot-instructions.md' \
+  ':!composeApp/src/androidHostTest/kotlin/com/pawsaver/app/ArchitectureGuardrailsTest.kt' \
+  | grep -E '^\+[^+]' || true)
+
+if [ -n "$ADDED_LINES" ]; then
+  if echo "$ADDED_LINES" | grep -qE 'sk_live_[A-Za-z0-9]{16,}|sk_test_[A-Za-z0-9]{16,}|AIza[0-9A-Za-z_-]{30,}|ghp_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|AKIA[0-9A-Z]{16}|-----BEGIN [A-Z ]*PRIVATE KEY-----'; then
+    echo "ERROR: Potential hardcoded secret detected in staged changes." >&2
+    exit 1
+  fi
+  if echo "$ADDED_LINES" | grep -qE '@(file:)?Suppress(Warnings)?\([^)]*"[^"]*\b(MagicNumber|ComplexCondition|CyclomaticComplexMethod|LongMethod|LongParameterList|TooManyFunctions|ForbiddenImport|ForbiddenMethodCall|WildcardImport|SwallowedException|TooGenericExceptionCaught|GlobalCoroutineUsage|MaxLineLength|ktlint|all)\b|//\s*detekt:|//\s*ktlint-disable|//\s*spotless:off|/\*\s*ktlint-disable'; then
+    echo "ERROR: Forbidden guardrail suppression/bypass detected in staged changes." >&2
+    exit 1
+  fi
+fi
+
+echo "[pre-commit] Running Gradle fast guardrails..."
+./gradlew verifyModuleDependencies verifyGuardrailHygiene spotlessCheck --quiet

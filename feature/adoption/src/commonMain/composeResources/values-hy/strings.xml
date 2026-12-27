@@ -1,0 +1,36 @@
+<resources>
+    <string name="adopt_search">Որոնել կենդանի կամ ցեղատեսակ</string>
+    <string name="adopt_clear_search">Մաքրել որոնումը</string>
+    <string name="adopt_filter_type">Տեսակ</string>
+    <string name="adopt_filter_type_value">Տեսակ՝ %1$s</string>
+    <string name="adopt_filter_type_title">Ընտրել կենդանու տեսակը</string>
+    <string name="adopt_filter_gender">Սեռ</string>
+    <string name="adopt_filter_gender_value">Սեռ՝ %1$s</string>
+    <string name="adopt_filter_gender_title">Ընտրել սեռը</string>
+    <string name="adopt_filter_weight">Քաշ՝ %1$d - %2$d կգ</string>
+    <string name="adopt_filter_weight_title">Քաշի միջակայք (կգ)</string>
+    <string name="adopt_filter_age">Տարիք՝ %1$d - %2$d տ․</string>
+    <string name="adopt_filter_age_title">Տարիքի միջակայք</string>
+    <string name="adopt_filter_clear">Մաքրել ֆիլտրերը</string>
+    <string name="adopt_empty_title">Որդեգրման հայտարարություններ դեռ չկան</string>
+    <string name="adopt_empty_subtitle">Նոր ընկերներ ավելացվում են պարբերաբար։ Վերադարձեք շուտով։</string>
+    <string name="adopt_empty_filter_title">Համընկնող կենդանիներ չգտնվեցին</string>
+    <string name="adopt_empty_filter_subtitle">Փորձեք փոխել որոնումը կամ մաքրել ակտիվ ֆիլտրերը։</string>
+    <string name="adopt_details_title">Կենդանու մանրամասներ</string>
+    <string name="adopt_cta">Որդեգրել %1$s-ին</string>
+    <string name="adopt_contact_title">Կապի տվյալներ</string>
+    <string name="adopt_bookmark_add">Պահպանել</string>
+    <string name="adopt_bookmark_remove">Հեռացնել նշումներից</string>
+    <string name="adopt_bookmark_saved">Պահպանվել է էջանիշերում</string>
+    <string name="adopt_bookmark_removed">Հեռացվել է էջանիշերից</string>
+    <string name="adopt_add_title">Ավելացնել որդեգրման հայտարարություն</string>
+    <string name="adopt_field_name">Անուն</string>
+    <string name="adopt_field_type">Տեսակ</string>
+    <string name="adopt_field_breed">Ցեղատեսակ</string>
+    <string name="adopt_field_gender">Սեռ</string>
+    <string name="adopt_field_birth_date">Ծննդյան ամսաթիվ (ՏՏՏՏ-ԱԱ-ՕՕ)</string>
+    <string name="adopt_field_weight">Քաշ (կգ)</string>
+    <string name="adopt_field_description">Նկարագրություն</string>
+    <string name="adopt_publish">Հրապարակել հայտարարությունը</string>
+    <string name="adopt_published">Հայտարարությունը հաջողությամբ հրապարակվեց։</string>
+</resources>

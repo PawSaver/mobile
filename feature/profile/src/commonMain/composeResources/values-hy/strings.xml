@@ -1,0 +1,18 @@
+<resources>
+    <string name="profile_guest_title">Մուտք գործեք PawSaver</string>
+    <string name="profile_guest_subtitle">Պահպանեք սիրած կենդանիներին, հրապարակեք հայտարարություններ և կառավարեք դրանք։</string>
+    <string name="profile_guest_cta">Մուտք գործել կամ ստեղծել հաշիվ</string>
+    <string name="profile_section_account">Իմ հաշիվը</string>
+    <string name="profile_section_preferences">Սեսիա</string>
+    <string name="profile_my_ads">Իմ հայտարարությունները</string>
+    <string name="profile_bookmarks">Պահպանված կենդանիներ</string>
+    <string name="profile_sign_out">Դուրս գալ</string>
+    <string name="profile_sign_out_title">Դուրս գա՞լ հաշվից</string>
+    <string name="profile_sign_out_message">Կենդանիներ պահպանելու կամ հայտարարությունները կառավարելու համար անհրաժեշտ կլինի կրկին մուտք գործել։</string>
+    <string name="profile_my_ads_title">Իմ հայտարարությունները</string>
+    <string name="profile_my_ads_empty_title">Հայտարարություններ դեռ չկան</string>
+    <string name="profile_my_ads_empty_subtitle">Ձեր հրապարակած որդեգրման հայտարարությունները կցուցադրվեն այստեղ։</string>
+    <string name="profile_bookmarks_title">Պահպանված կենդանիներ</string>
+    <string name="profile_bookmarks_empty_title">Պահպանված կենդանիներ դեռ չկան</string>
+    <string name="profile_bookmarks_empty_subtitle">Սեղմեք էջանիշի կոճակը՝ կենդանուն այստեղ պահպանելու համար։</string>
+</resources>
